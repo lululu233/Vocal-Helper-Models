@@ -1,0 +1,303 @@
+# Frame-level streaming technique model (ONNX for Vocal Helper FX)
+
+Trains a frame-level 6-class technique classifier from GTSinger and exports an ONNX
+model matching Vocal Helper's contract (`docs/TECH-MODEL.md` in `vst-abc-plug`).
+
+The v2 pipeline (2026-12-30) supports the full GTSinger corpus (9 languages, 20 singers,
+28,628 items / ~81 h, including `Control_Group`), score-note features (`note_feat`),
+per-class calibration, dual frame/phoneme evaluation and a unified comparison against
+the plugin's DSP tracker.
+
+## 1. Feature cache
+
+Raw audio and metadata live under `E:/project/GTSinger/`:
+
+- `raw/meta/metadata_all.json` — full GTSinger metadata (`processed/All/metadata.json`).
+- `processed/gtsinger/<Language>/<Singer>/.../<item>.wav` — 48 kHz / 24-bit mono wavs.
+
+`prepare_cache.py` reads metadata + wav directly (no binary dataset needed):
+
+- resample with `librosa.load(..., sr=24000)` (same call as the old binarizer),
+- STFT `n_fft=512 / win=512 periodic Hann / hop=128 / center pad 256`, magnitude,
+  Slaney 80-mel (30–12000 Hz), `log10(max(1e-6, ·))` — plugin-identical, **no loud_norm**,
+- pyworld `harvest` F0 at 24 kHz (0 = unvoiced),
+- per-frame labels `[breathe, pharyngeal, vibrato, glissando, mix, falsetto]` expanded
+  from per-phoneme `*_tech` fields through the same duration alignment as the old
+  `TechExtractionBinarizer.process_align`,
+- `ph.u16` phoneme index per frame (65535 = outside),
+- `note.f16 [T,3]` score-note features `[progress 0..1, remaining 0..1, in_note 0/1]`
+  derived from `ep_types` (1 rest / 2 lyric / 3 slur), `ep_pitches`, `ep_notedurs`,
+  `ph2words` and `ph_durs` (note breaks on rest, word change, pitch change or nominal
+  note-duration change),
+- optional `phon.f16 [T,3]` phoneme-boundary features `[phoneme progress, remaining,
+  in_phoneme]` from `prepare_phon_feat.py`: note spans are split into equal phoneme
+  slots using the lyric-to-phoneme dictionary (`build_lyric_phonemes.py`, derived from
+  GTSinger metadata; 1,738 Chinese chars + 1,602 English words). Unknown tokens /
+  unsupported languages / skip tokens fall back to note-level channels, matching the
+  plugin (`lyric_phonemes.rs`);
+- split by song key `singer#group#song`: 5 test songs per singer (round-robin over the
+  5 technique groups) + 8% val per `(singer, group)` stratum from the rest.
+
+Partial caches (per language group) are merged by `merge_caches.py`, which compacts
+frames (removes allocation strides) and assigns the global split deterministically.
+
+```bash
+cd Tech-Recognition
+# full cache (or run with --languages ... for partial caches, then merge_caches.py)
+PYTHONUTF8=1 /d/tmp/gtsrun/venv/Scripts/python.exe research/singtech/frame/prepare_cache.py \
+  --workers 18 --out-dir E:/project/GTSinger/data/frame_cache
+# merge partial caches, e.g. cache_part6 (Chinese,English,French,German,Japanese,Italian)
+# + cache_part3 (Korean,Russian,Spanish)
+/d/tmp/gtsrun/venv/Scripts/python.exe research/singtech/frame/merge_caches.py \
+  --cache-dirs E:/project/GTSinger/data/cache_part6,E:/project/GTSinger/data/cache_part3 \
+  --out-dir E:/project/GTSinger/data/frame_cache
+```
+
+Cache format (full): `mel.f16`, `f0.f32`, `labels.u8`, `valid.u8`, `ph.u16`, `note.f16`,
+`phon.f16` (optional Phase 3b), `index.json`, `norm.json` (~10 GB for 81 h).
+Phase 3b extras:
+
+```bash
+# lyric -> phoneme dictionary (JSON for training + tab data for plugin)
+/d/tmp/gtsrun/venv/Scripts/python.exe research/singtech/frame/build_lyric_phonemes.py \
+  --json-out E:/project/GTSinger/data/frame_cache/lyric_phonemes.json \
+  --rust-out D:/project/vst-abc-plug/crates/core/src/lyric_phonemes_data.txt
+# phoneme-boundary features matching the plugin's equal-slot rule
+/d/tmp/gtsrun/venv/Scripts/python.exe research/singtech/frame/prepare_phon_feat.py \
+  --cache-dir E:/project/GTSinger/data/frame_cache
+```
+
+## 2. Noise bank
+
+MUSAN (OpenSLR) download was unusable from this machine (~0.3–0.7 MB/s), so
+`prepare_noise.py` builds a deterministic bank of colored / band-limited / amplitude-
+modulated noise clips with the same 24 kHz log10-mel frontend (240 × 8 s, 57 MB):
+`noise_mel.f16` + `noise_index.json` in the cache directory.
+
+```bash
+/d/tmp/gtsrun/venv/Scripts/python.exe research/singtech/frame/prepare_noise.py \
+  --out-dir E:/project/GTSinger/data/frame_cache
+```
+
+`train.py` mixes a noise segment into a random fraction of training crops in the
+amplitude domain (`sqrt(sig^2 + α·noise^2)` in log10-mel) at random SNR 6–20 dB.
+
+## 3. Model
+
+`model.py` — causal depthwise gated TCN `FrameTechNet`:
+
+- Inputs: `mel [B,T,80]` standardized, `f0_hz [B,T]` → log2 semitone + voiced mask.
+- Optional `note_dim=3` input (`note_feat`) and `use_dsp_feats=True`: 8 causal
+  in-graph acoustic features (f0 deltas over 4/8/16 frames, 12-frame pitch std,
+  voiced fraction, mean log-mel energy, spectral slope, spectral flux).
+- Residual blocks: CausalDepthwiseConv k=5 + GLU pointwise + projection; configurable
+  width and dilations.
+- `FrameTechExport` wraps sigmoid + per-class calibration `sigmoid(scale*logit + bias)`.
+
+Configurations used:
+
+| name | hidden | dilations | dsp feats | note | params | RF |
+| --- | --- | --- | --- | --- | --- | --- |
+| baseline | 128 | 1,1,2,4,8,16 | no | no | 315,014 | 129 |
+| phase2 | 160 | 1,1,2,4,8,16,32 | yes | no | 565,766 | 257 |
+| phase3 | 160 | 1,1,2,4,8,16,32 | yes | yes (3) | 566,246 | 257 |
+| phase3b | 160 | 1,1,2,4,8,16,32 | yes | yes (6: note+phoneme) | 566,726 | 257 |
+
+## 4. Training
+
+```bash
+# Phase 1: current 315k architecture on full data (+ strong aug / noise)
+PYTHONUTF8=1 /d/tmp/gtsrun/venv/Scripts/python.exe research/singtech/frame/train.py \
+  --cache-dir E:/project/GTSinger/data/frame_cache \
+  --out-dir E:/project/GTSinger/models/phase1_cn_arch_full \
+  --steps 30000 --batch-size 64 --hidden 128 --dilations 1,1,2,4,8,16 \
+  --aug strong --noise-prob 0.65 --init-ckpt data/frame_model/best.pt \
+  --val-every 2500 --log-every 500
+
+# Phase 2: larger context model + in-graph acoustic features
+... train.py --cache-dir ... --out-dir E:/project/GTSinger/models/phase2_big \
+  --steps 25000 --hidden 160 --dilations 1,1,2,4,8,16,32 --use-dsp-feats \
+  --crop-len 282 --aug strong --noise-prob 0.65 --val-every 2500
+
+# Phase 3: note-conditioned model, warm start from phase2 (in_proj re-initialised)
+... train.py --cache-dir ... --out-dir E:/project/GTSinger/models/phase3_score \
+  --steps 18000 --hidden 160 --dilations 1,1,2,4,8,16,32 --use-dsp-feats \
+  --note-dim 3 --note-dropout 0.3 --crop-len 282 --aug strong --noise-prob 0.65 \
+  --init-ckpt E:/project/GTSinger/models/phase2_big/best.pt \
+  --lr 8e-4 --val-every 2000
+
+# Phase 3b: note+phoneme features, warm start from phase3 (in_proj columns extended)
+... train.py --cache-dir ... --out-dir E:/project/GTSinger/models/phase3b_phoneme \
+  --steps 12000 --hidden 160 --dilations 1,1,2,4,8,16,32 --use-dsp-feats \
+  --note-dim 6 --note-dropout 0.3 --phon-fallback-dropout 0.15 \
+  --crop-len 282 --aug strong --noise-prob 0.65 \
+  --init-ckpt E:/project/GTSinger/models/phase3_score/best.pt \
+  --lr 6e-4 --val-every 2000
+```
+
+Training details: 50% uniform + 50% class-targeted crops (target frame in last
+quarter), ±8 dB gain, spectral tilt, light log-mel noise, F0 jitter (±0.18 st) +
+5% dropout, amplitude-domain noise at 6–20 dB SNR, optional note-feature dropout
+(30% of crops), masked BCE-with-logits with auto per-class `pos_weight`, AdamW
+cosine, best checkpoint by val macro-AP.
+
+## 5. Calibration
+
+`calibrate.py` fits per-class temperature `scale` (val NLL) and bias `bias` so that the
+plugin's fixed 0.8 threshold equals the validation-optimal F1 threshold (`raw logit
+threshold l* → scale*l* + bias = logit(0.8)`). Parameters are embedded in the ONNX
+wrapper.
+
+```bash
+/d/tmp/gtsrun/venv/Scripts/python.exe research/singtech/frame/calibrate.py \
+  --cache-dir E:/project/GTSinger/data/frame_cache \
+  --ckpt E:/project/GTSinger/models/phase3_score/best.pt \
+  --out E:/project/GTSinger/models/phase3_score/calibration.json --note-mode cache
+```
+
+## 6. Evaluation
+
+- `evaluate.py` reports frame-level and phoneme-level (majority of frame predictions
+  per phoneme) P/R/F1/Acc/AUC/AP, plus per-song and per-language/singer summaries.
+- `--note-mode cache|zeros|phoneme|fallback` for note-conditioned models:
+  - `cache` = ON (score-note / phoneme features from GTSinger metadata / ABC-MIDI equivalent),
+  - `zeros` = OFF (no score / audio-only streaming),
+  - `fallback` = note channels with phoneme channels duplicated from note channels
+    (simulates unmapped lyrics / no phoneme dictionary),
+  - `phoneme` = oracle phoneme-boundary features (old diagnostic; not an upper bound).
+- `export_dsp_list.py` + plugin `tech_frames` example + `compare_dsp.py` score the
+  DSP tracker and the ONNX model on the same DSP frame grid.
+
+```bash
+/d/tmp/gtsrun/venv/Scripts/python.exe research/singtech/frame/evaluate.py \
+  --cache-dir E:/project/GTSinger/data/frame_cache \
+  --ckpt E:/project/GTSinger/models/phase3_score/best.pt \
+  --calibration E:/project/GTSinger/models/phase3_score/calibration.json \
+  --split test --note-mode cache --sweep --out .../metrics_test_on.json
+```
+
+## 7. Results
+
+### 7.1 Baseline (Chinese subset, `data/frame_model/`, 383 test items / 0.81 h)
+
+| system | frame macro-F1 | frame macro-AP | frame macro-AUC | phoneme macro-F1 |
+| --- | --- | --- | --- | --- |
+| DSP tracker (`compare_dsp.py`) | 0.285 | — | — | 0.292 |
+| ONNX baseline @0.8 raw | 0.318 | 0.365 | 0.775 | 0.306 |
+| ONNX baseline calibrated | 0.386 | 0.365 | 0.775 | 0.397 |
+
+### 7.2 Full test split (100 songs, 1,951 items, 5.78 h; 9 languages / 20 singers)
+
+All numbers at the calibrated 0.8 threshold unless noted; AP/AUC are threshold-free.
+
+| model / note mode | frame F1 | frame AP | frame AUC | phoneme F1 | phoneme AP | phoneme AUC |
+| --- | --- | --- | --- | --- | --- | --- |
+| Phase 1 (315k, 188-window, full data) | 0.589 | 0.607 | 0.881 | 0.573 | 0.599 | 0.875 |
+| Phase 2 (566k, 282-window, DSP feats) | 0.611 | 0.636 | 0.890 | 0.596 | 0.626 | 0.884 |
+| Phase 3 / score assist ON | 0.626 | 0.673 | 0.908 | 0.610 | 0.654 | 0.897 |
+| Phase 3 / score assist OFF (zeros) | 0.605 | 0.637 | 0.892 | 0.593 | 0.629 | 0.886 |
+| Phase 3b / phoneme ON | **0.639** | **0.689** | **0.914** | **0.624** | **0.671** | **0.904** |
+| Phase 3b / note fallback (no phonemes) | 0.639 | 0.689 | 0.914 | 0.624 | 0.671 | 0.903 |
+| Phase 3b / score assist OFF (zeros) | 0.613 | 0.649 | 0.896 | 0.603 | 0.642 | 0.890 |
+| Phase 3 / phoneme-boundary oracle* | 0.580 | 0.599 | 0.878 | 0.586 | 0.610 | 0.878 |
+
+\* Oracle used true GTSinger phoneme boundaries as note spans and is out-of-distribution
+relative to the score-note training features; it is not a usable upper bound.
+
+Validation best checkpoints: Phase 1 step 30000 (macro-AP 0.578 / AUC 0.880),
+Phase 2 step 25000 (0.605 / 0.889), Phase 3 step 18000 (0.651 / 0.908),
+Phase 3b step 12000 (0.667 / 0.913).
+Val–test AP gap for the selected Phase 3b model is 0.667 − 0.689 = −0.022 (test
+higher; no overfitting gap > 0.08).
+
+Phase 3b ON per-class test metrics:
+
+| class | AUC | AP | P | R | F1 | fallback F1 | OFF F1 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| breathe | 0.939 | 0.586 | 0.551 | 0.603 | 0.576 | 0.576 | 0.560 |
+| pharyngeal | 0.940 | 0.628 | 0.589 | 0.573 | 0.581 | 0.581 | 0.566 |
+| vibrato | 0.884 | 0.515 | 0.592 | 0.449 | 0.511 | 0.511 | 0.502 |
+| glissando | 0.835 | 0.713 | 0.611 | 0.684 | 0.645 | 0.644 | 0.568 |
+| mix | 0.914 | 0.852 | 0.728 | 0.814 | 0.768 | 0.768 | 0.746 |
+| falsetto | 0.973 | 0.842 | 0.706 | 0.811 | 0.755 | 0.755 | 0.736 |
+
+- Phase 3b ON vs OFF: +2.6 macro-F1 points (glissando +7.7, mix +2.2, falsetto +1.9,
+  breathe +1.6, pharyngeal +1.5, vibrato +0.9) and +4.1 macro-AP.
+- Phase 3b ON vs note-level fallback: +0.0002 macro-F1 / +0.0004 macro-AP / +0.0001
+  macro-AUC — the equal-slot phoneme boundary features add essentially no measurable
+  gain over note features with the same model. The improvement from Phase 3
+  (0.626 → 0.639 F1) is mainly from the additional 12k steps of training (Phase 3 was
+  still improving at step 18000), not from the phoneme mapping. OFF fallback remains
+  slightly above Phase 3 OFF (0.613 vs 0.605).
+- Per-song macro-F1 on the 100 test songs: mean 0.255, std 0.103 (future work:
+  worst-song coverage / per-language stratification diagnostics are in
+  `metrics_test_on.json` under `by_song` and `by_group`).
+- Final ONNX (Phase 3b): static T = 282 frames (~1.50 s, RF 257), inputs `mel`,
+  `f0_hz`, `note_feat(6)`; PyTorch parity max diff 5.1e-7; single-thread CPU Python
+  ORT latency median 4.87 ms / p95 8.73 ms (loaded CPU); in-plugin dev_server EMA
+  **4.4–4.5 ms** per inference (every 4 mel frames ≈ 21.3 ms, ~21% single core). The
+  5 ms p95 target is marginally exceeded; relaxing the inference interval to 6 frames
+  would bring CPU usage below 20% at the cost of ~10 ms extra update granularity.
+### 7.3 Unified DSP comparison (full test split, DSP grid: 1,945,925 frames / 88,276 phonemes)
+
+`compare_dsp.py` with the final Phase 3b model (score assist ON) on the plugin DSP frame grid:
+
+| scope | DSP macro-F1 | Model macro-F1 | delta (model − DSP) |
+| --- | --- | --- | --- |
+| frame | 0.292 | **0.640** | **+0.347** |
+| phoneme | 0.275 | **0.620** | **+0.345** |
+
+Frame-level per-class F1 (DSP vs model): breathe 0.208 vs 0.576, pharyngeal 0.260 vs
+0.581, vibrato 0.238 vs 0.511, glissando 0.382 vs 0.646, mix 0.355 vs 0.769,
+falsetto 0.310 vs 0.755. The model wins all six classes on the full multilingual test
+split (saved in `models/phase3b_phoneme/compare_dsp_test.json`).
+
+## 8. Export & deploy
+
+```bash
+PYTHONPATH="D:/tmp/onnx39" /d/tmp/gtsrun/venv/Scripts/python.exe \
+  research/singtech/frame/export_onnx.py \
+  --ckpt E:/project/GTSinger/models/phase3b_phoneme/best.pt \
+  --calibration E:/project/GTSinger/models/phase3b_phoneme/calibration.json \
+  --static-t 282 --out E:/project/GTSinger/models/phase3b_phoneme/tech_recognition.onnx
+```
+
+Copy the exported `tech_recognition.onnx` to
+`%APPDATA%\abc-vocal-prompter\models\tech_recognition.onnx` (default auto-scan path).
+The exported ONNX has inputs `mel [1,282,80]`, `f0_hz [1,282]`, `note_feat [1,282,6]`
+and output `probs [1,282,6]`; the plugin detects the static window (282 frames ≈ 1.5 s),
+the note_feat width and its optional `note_feat` input automatically.
+
+## 9. Score assist (plugin side)
+
+The plugin (`vst-abc-plug` `docs/TECH-MODEL.md` §5) exposes `TechniqueSettings.scoreAssist`
+(default on). It computes `note_feat` from the active ABC/MIDI note and `rel_beat`, keeps
+labels stable inside a note (switch only when confidence is ≥0.15 higher), aggregates
+post-processed model probabilities over each note's stable segment (onset 15% / release
+10% trimmed) for the per-note report, and automatically falls back to audio-only when no
+score/beat is available.
+
+For 6-dim `note_feat` models (Phase 3b) the plugin maps the active note's lyric through
+the built-in dictionary (`crates/core/src/lyric_phonemes.rs`): Chinese characters are
+looked up per character (pinyin-style phones), English words case-insensitively with
+surrounding punctuation stripped; the note is split into `n` equal phoneme slots and the
+phoneme progress/remaining/in_phoneme channels are computed from the same `rel_beat`.
+Unknown lyrics or skip/rest tokens fall back to the note-level channels. The dictionary
+is derived from GTSinger Chinese/English metadata (see `THIRD_PARTY_NOTICES.md`).
+
+## Limitations
+
+- Noise augmentation uses synthetic colored noise instead of MUSAN (mirror throttling).
+- Phase 2/3 model width/window were chosen to keep single-thread ONNX CPU latency near
+  the 5 ms budget on this machine (static 282 frames / ~1.5 s, RF 257 frames); a wider
+  1–2 M model at 376–512 frames exceeded the latency budget in single-thread CPU tests.
+- `note_feat` uses score-note and (for 6-dim models) rule-based equal-slot phoneme
+  boundaries; true forced-alignment phoneme durations are not known at runtime. Phase 3b
+  showed negligible gain over note-level fallback (+0.0002 F1) with this rule.
+- Frame labels are derived from per-phoneme annotations; `glissando` labels cover note
+  transitions across many songs.
+
+Files: `common.py`, `prepare_cache.py`, `merge_caches.py`, `prepare_noise.py`,
+`build_lyric_phonemes.py`, `prepare_phon_feat.py`, `model.py`, `train.py`,
+`calibrate.py`, `evaluate.py`, `compare_dsp.py`, `export_dsp_list.py`,
+`export_onnx.py`, this README.

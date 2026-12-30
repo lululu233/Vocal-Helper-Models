@@ -1,0 +1,31 @@
+{
+  "schema": 1,
+  "name": "tech_recognition",
+  "version": "1.0.0",
+  "file": "tech_recognition.onnx",
+  "size": 2325238,
+  "sha256": "b0fcec6df117d14db2943928f7a7143135d6d54f1431e3f5f14d092057287a98",
+  "minPluginVersion": "0.1.1",
+  "notes": "GTSinger full-data frame-level technique model (static 282 frames, note_feat 6-dim, calibrated threshold 0.8). Model assets are derived from GTSinger (CC BY-NC-SA 4.0); see model repository README/NOTICE.",
+  "contract": {
+    "inputNames": [
+      "mel",
+      "f0_hz",
+      "note_feat"
+    ],
+    "outputName": "probs",
+    "classes": [
+      "breathe",
+      "pharyngeal",
+      "vibrato",
+      "glissando",
+      "mix",
+      "falsetto"
+    ],
+    "windowFrames": 282,
+    "noteDim": 6,
+    "threshold": 0.8
+  },
+  "modelParams": 566726,
+  "releasedAt": "2026-12-30"
+}

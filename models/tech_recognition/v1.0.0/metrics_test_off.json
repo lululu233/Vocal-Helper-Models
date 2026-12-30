@@ -1,0 +1,1724 @@
+{
+  "threshold": 0.8,
+  "n_items": 1951,
+  "missing_meta": 0,
+  "n_frames": 3903640,
+  "frame": {
+    "breathe": {
+      "auc": 0.9333,
+      "ap": 0.5611,
+      "precision": 0.5479,
+      "recall": 0.5722,
+      "f1": 0.5598,
+      "acc": 0.9405,
+      "support": 258296
+    },
+    "pharyngeal": {
+      "auc": 0.9351,
+      "ap": 0.6091,
+      "precision": 0.5893,
+      "recall": 0.5446,
+      "f1": 0.566,
+      "acc": 0.9351,
+      "support": 303523
+    },
+    "vibrato": {
+      "auc": 0.8736,
+      "ap": 0.5042,
+      "precision": 0.5905,
+      "recall": 0.4372,
+      "f1": 0.5024,
+      "acc": 0.9361,
+      "support": 288163
+    },
+    "glissando": {
+      "auc": 0.7674,
+      "ap": 0.5784,
+      "precision": 0.5485,
+      "recall": 0.5884,
+      "f1": 0.5678,
+      "acc": 0.7238,
+      "support": 1203327
+    },
+    "mix": {
+      "auc": 0.8984,
+      "ap": 0.8272,
+      "precision": 0.7182,
+      "recall": 0.7764,
+      "f1": 0.7461,
+      "acc": 0.8239,
+      "support": 1301044
+    },
+    "falsetto": {
+      "auc": 0.9658,
+      "ap": 0.8121,
+      "precision": 0.7156,
+      "recall": 0.7573,
+      "f1": 0.7359,
+      "acc": 0.9493,
+      "support": 364061
+    },
+    "macro_ap": 0.6487,
+    "macro_auc": 0.8956,
+    "macro_f1": 0.613,
+    "macro_acc": 0.8848
+  },
+  "phoneme": {
+    "breathe": {
+      "auc": 0.9344,
+      "ap": 0.5943,
+      "precision": 0.586,
+      "recall": 0.5591,
+      "f1": 0.5722,
+      "acc": 0.9378,
+      "support": 6518
+    },
+    "pharyngeal": {
+      "auc": 0.9333,
+      "ap": 0.6315,
+      "precision": 0.5924,
+      "recall": 0.5584,
+      "f1": 0.5749,
+      "acc": 0.9308,
+      "support": 7334
+    },
+    "vibrato": {
+      "auc": 0.8662,
+      "ap": 0.431,
+      "precision": 0.5404,
+      "recall": 0.391,
+      "f1": 0.4537,
+      "acc": 0.9527,
+      "support": 4399
+    },
+    "glissando": {
+      "auc": 0.7569,
+      "ap": 0.5536,
+      "precision": 0.5487,
+      "recall": 0.4926,
+      "f1": 0.5191,
+      "acc": 0.7502,
+      "support": 23964
+    },
+    "mix": {
+      "auc": 0.8852,
+      "ap": 0.8291,
+      "precision": 0.7245,
+      "recall": 0.7833,
+      "f1": 0.7527,
+      "acc": 0.8066,
+      "support": 32900
+    },
+    "falsetto": {
+      "auc": 0.9651,
+      "ap": 0.813,
+      "precision": 0.7296,
+      "recall": 0.761,
+      "f1": 0.745,
+      "acc": 0.9464,
+      "support": 9007
+    },
+    "macro_ap": 0.6421,
+    "macro_auc": 0.8902,
+    "macro_f1": 0.6029,
+    "macro_acc": 0.8885,
+    "n_phonemes": 87561
+  },
+  "n_phonemes": 87561,
+  "by_song": {
+    "n_songs": 100,
+    "macro_f1_mean": 0.2305,
+    "macro_f1_std": 0.1049,
+    "macro_f1_min": 0.0062,
+    "macro_f1_max": 0.5167,
+    "worst": [
+      {
+        "song": "KO-Soprano-1#Glissando#눈, 코, 입",
+        "n_phonemes": 458,
+        "macro_f1": 0.0062,
+        "f1": {
+          "breathe": 0.0,
+          "pharyngeal": 0.0,
+          "vibrato": 0.0,
+          "glissando": 0.0374,
+          "mix": 0.0,
+          "falsetto": 0.0
+        }
+      },
+      {
+        "song": "KO-Soprano-1#Vibrato#사랑이 그렇게",
+        "n_phonemes": 301,
+        "macro_f1": 0.0198,
+        "f1": {
+          "breathe": 0.0,
+          "pharyngeal": 0.0,
+          "vibrato": 0.0541,
+          "glissando": 0.0645,
+          "mix": 0.0,
+          "falsetto": 0.0
+        }
+      },
+      {
+        "song": "FR-Soprano-1#Vibrato#les capitaines",
+        "n_phonemes": 822,
+        "macro_f1": 0.0354,
+        "f1": {
+          "breathe": 0.0,
+          "pharyngeal": 0.0,
+          "vibrato": 0.0,
+          "glissando": 0.2123,
+          "mix": 0.0,
+          "falsetto": 0.0
+        }
+      },
+      {
+        "song": "KO-Soprano-1#Pharyngeal#사건의 지평선",
+        "n_phonemes": 848,
+        "macro_f1": 0.0364,
+        "f1": {
+          "breathe": 0.0,
+          "pharyngeal": 0.2186,
+          "vibrato": 0.0,
+          "glissando": 0.0,
+          "mix": 0.0,
+          "falsetto": 0.0
+        }
+      },
+      {
+        "song": "ES-Bass-1#Vibrato#No Llores por Mi Argentina",
+        "n_phonemes": 539,
+        "macro_f1": 0.0465,
+        "f1": {
+          "breathe": 0.0,
+          "pharyngeal": 0.0,
+          "vibrato": 0.0,
+          "glissando": 0.2791,
+          "mix": 0.0,
+          "falsetto": 0.0
+        }
+      }
+    ],
+    "songs": [
+      {
+        "song": "DE-Soprano-1#Breathy#Ich Gehör Nur Mir",
+        "n_phonemes": 745,
+        "macro_f1": 0.3778,
+        "f1": {
+          "breathe": 0.5679,
+          "pharyngeal": 0.0,
+          "vibrato": 0.0,
+          "glissando": 0.4684,
+          "mix": 0.6138,
+          "falsetto": 0.6166
+        }
+      },
+      {
+        "song": "DE-Soprano-1#Glissando#Nehmt Abschied Brüder",
+        "n_phonemes": 558,
+        "macro_f1": 0.2188,
+        "f1": {
+          "breathe": 0.0,
+          "pharyngeal": 0.0,
+          "vibrato": 0.0,
+          "glissando": 0.3714,
+          "mix": 0.9415,
+          "falsetto": 0.0
+        }
+      },
+      {
+        "song": "DE-Soprano-1#Mixed_Voice_and_Falsetto#Überm Regenbogen",
+        "n_phonemes": 826,
+        "macro_f1": 0.3128,
+        "f1": {
+          "breathe": 0.0,
+          "pharyngeal": 0.0,
+          "vibrato": 0.0,
+          "glissando": 0.3816,
+          "mix": 0.7018,
+          "falsetto": 0.7932
+        }
+      },
+      {
+        "song": "DE-Soprano-1#Pharyngeal#Stille Nacht Heilige Nacht",
+        "n_phonemes": 274,
+        "macro_f1": 0.3299,
+        "f1": {
+          "breathe": 0.0,
+          "pharyngeal": 0.6878,
+          "vibrato": 0.0,
+          "glissando": 0.5302,
+          "mix": 0.7611,
+          "falsetto": 0.0
+        }
+      },
+      {
+        "song": "DE-Soprano-1#Vibrato#Es Ist Ein Schnee Gefallen",
+        "n_phonemes": 672,
+        "macro_f1": 0.2946,
+        "f1": {
+          "breathe": 0.0,
+          "pharyngeal": 0.0,
+          "vibrato": 0.2319,
+          "glissando": 0.5899,
+          "mix": 0.9459,
+          "falsetto": 0.0
+        }
+      },
+      {
+        "song": "DE-Tenor-1#Breathy#Der Müller und der Bach",
+        "n_phonemes": 607,
+        "macro_f1": 0.2164,
+        "f1": {
+          "breathe": 0.6216,
+          "pharyngeal": 0.125,
+          "vibrato": 0.0,
+          "glissando": 0.5517,
+          "mix": 0.0,
+          "falsetto": 0.0
+        }
+      },
+      {
+        "song": "DE-Tenor-1#Glissando#Ich liebe dich",
+        "n_phonemes": 406,
+        "macro_f1": 0.2827,
+        "f1": {
+          "breathe": 0.449,
+          "pharyngeal": 0.5584,
+          "vibrato": 0.0,
+          "glissando": 0.689,
+          "mix": 0.0,
+          "falsetto": 0.0
+        }
+      },
+      {
+        "song": "DE-Tenor-1#Mixed_Voice_and_Falsetto#Wasserflut",
+        "n_phonemes": 684,
+        "macro_f1": 0.3099,
+        "f1": {
+          "breathe": 0.0,
+          "pharyngeal": 0.0,
+          "vibrato": 0.0,
+          "glissando": 0.3096,
+          "mix": 0.652,
+          "falsetto": 0.898
+        }
+      },
+      {
+        "song": "DE-Tenor-1#Pharyngeal#Wasserflut",
+        "n_phonemes": 455,
+        "macro_f1": 0.2008,
+        "f1": {
+          "breathe": 0.0,
+          "pharyngeal": 0.745,
+          "vibrato": 0.0,
+          "glissando": 0.46,
+          "mix": 0.0,
+          "falsetto": 0.0
+        }
+      },
+      {
+        "song": "DE-Tenor-1#Vibrato#Adelaide",
+        "n_phonemes": 512,
+        "macro_f1": 0.2887,
+        "f1": {
+          "breathe": 0.0,
+          "pharyngeal": 0.0,
+          "vibrato": 0.5263,
+          "glissando": 0.5771,
+          "mix": 0.6287,
+          "falsetto": 0.0
+        }
+      },
+      {
+        "song": "EN-Alto-1#Breathy#safe and sound",
+        "n_phonemes": 969,
+        "macro_f1": 0.2324,
+        "f1": {
+          "breathe": 0.0,
+          "pharyngeal": 0.0,
+          "vibrato": 0.0,
+          "glissando": 0.5486,
+          "mix": 0.8459,
+          "falsetto": 0.0
+        }
+      },
+      {
+        "song": "EN-Alto-1#Glissando#tell me that you love me",
+        "n_phonemes": 1460,
+        "macro_f1": 0.1762,
+        "f1": {
+          "breathe": 0.0,
+          "pharyngeal": 0.0,
+          "vibrato": 0.0,
+          "glissando": 0.3388,
+          "mix": 0.7182,
+          "falsetto": 0.0
+        }
+      },
+      {
+        "song": "EN-Alto-1#Mixed_Voice_and_Falsetto#let it go",
+        "n_phonemes": 2736,
+        "macro_f1": 0.3213,
+        "f1": {
+          "breathe": 0.0,
+          "pharyngeal": 0.0,
+          "vibrato": 0.0,
+          "glissando": 0.4014,
+          "mix": 0.646,
+          "falsetto": 0.8806
+        }
+      },
+      {
+        "song": "EN-Alto-1#Pharyngeal#clouds",
+        "n_phonemes": 1630,
+        "macro_f1": 0.2328,
+        "f1": {
+          "breathe": 0.0,
+          "pharyngeal": 0.3818,
+          "vibrato": 0.0,
+          "glissando": 0.3711,
+          "mix": 0.6436,
+          "falsetto": 0.0
+        }
+      },
+      {
+        "song": "EN-Alto-1#Vibrato#memory",
+        "n_phonemes": 1389,
+        "macro_f1": 0.2363,
+        "f1": {
+          "breathe": 0.0,
+          "pharyngeal": 0.0,
+          "vibrato": 0.1855,
+          "glissando": 0.4955,
+          "mix": 0.7368,
+          "falsetto": 0.0
+        }
+      },
+      {
+        "song": "EN-Alto-2#Breathy#Easy On Me",
+        "n_phonemes": 512,
+        "macro_f1": 0.3241,
+        "f1": {
+          "breathe": 0.6945,
+          "pharyngeal": 0.0,
+          "vibrato": 0.0,
+          "glissando": 0.4923,
+          "mix": 0.758,
+          "falsetto": 0.0
+        }
+      },
+      {
+        "song": "EN-Alto-2#Glissando#Safe and Sound",
+        "n_phonemes": 817,
+        "macro_f1": 0.2599,
+        "f1": {
+          "breathe": 0.0,
+          "pharyngeal": 0.0,
+          "vibrato": 0.0,
+          "glissando": 0.611,
+          "mix": 0.9482,
+          "falsetto": 0.0
+        }
+      },
+      {
+        "song": "EN-Alto-2#Mixed_Voice_and_Falsetto#A Thousand Years",
+        "n_phonemes": 1164,
+        "macro_f1": 0.3244,
+        "f1": {
+          "breathe": 0.0,
+          "pharyngeal": 0.0,
+          "vibrato": 0.0,
+          "glissando": 0.3516,
+          "mix": 0.6631,
+          "falsetto": 0.932
+        }
+      },
+      {
+        "song": "EN-Alto-2#Pharyngeal#Love Me Like You Do",
+        "n_phonemes": 413,
+        "macro_f1": 0.2982,
+        "f1": {
+          "breathe": 0.0,
+          "pharyngeal": 0.433,
+          "vibrato": 0.0,
+          "glissando": 0.5855,
+          "mix": 0.7707,
+          "falsetto": 0.0
+        }
+      },
+      {
+        "song": "EN-Alto-2#Vibrato#Fly Me to the Moon",
+        "n_phonemes": 468,
+        "macro_f1": 0.294,
+        "f1": {
+          "breathe": 0.0,
+          "pharyngeal": 0.0,
+          "vibrato": 0.3826,
+          "glissando": 0.405,
+          "mix": 0.9762,
+          "falsetto": 0.0
+        }
+      },
+      {
+        "song": "EN-Tenor-1#Breathy#Shallow",
+        "n_phonemes": 1218,
+        "macro_f1": 0.5167,
+        "f1": {
+          "breathe": 0.8883,
+          "pharyngeal": 0.0,
+          "vibrato": 0.0,
+          "glissando": 0.2866,
+          "mix": 0.9617,
+          "falsetto": 0.9633
+        }
+      },
+      {
+        "song": "EN-Tenor-1#Glissando#Stay",
+        "n_phonemes": 809,
+        "macro_f1": 0.198,
+        "f1": {
+          "breathe": 0.0,
+          "pharyngeal": 0.0,
+          "vibrato": 0.0,
+          "glissando": 0.2491,
+          "mix": 0.9389,
+          "falsetto": 0.0
+        }
+      },
+      {
+        "song": "EN-Tenor-1#Mixed_Voice_and_Falsetto#Lavender Haze",
+        "n_phonemes": 1304,
+        "macro_f1": 0.3443,
+        "f1": {
+          "breathe": 0.0,
+          "pharyngeal": 0.0,
+          "vibrato": 0.0,
+          "glissando": 0.2209,
+          "mix": 0.9055,
+          "falsetto": 0.9391
+        }
+      },
+      {
+        "song": "EN-Tenor-1#Pharyngeal#You Belong With Me",
+        "n_phonemes": 1416,
+        "macro_f1": 0.3645,
+        "f1": {
+          "breathe": 0.0,
+          "pharyngeal": 0.9228,
+          "vibrato": 0.0,
+          "glissando": 0.3485,
+          "mix": 0.916,
+          "falsetto": 0.0
+        }
+      },
+      {
+        "song": "EN-Tenor-1#Vibrato#Long Live",
+        "n_phonemes": 1102,
+        "macro_f1": 0.2595,
+        "f1": {
+          "breathe": 0.0,
+          "pharyngeal": 0.0,
+          "vibrato": 0.2683,
+          "glissando": 0.3366,
+          "mix": 0.9521,
+          "falsetto": 0.0
+        }
+      },
+      {
+        "song": "ES-Bass-1#Breathy#A Gritos de Esperanza",
+        "n_phonemes": 977,
+        "macro_f1": 0.1047,
+        "f1": {
+          "breathe": 0.5016,
+          "pharyngeal": 0.0,
+          "vibrato": 0.0,
+          "glissando": 0.1263,
+          "mix": 0.0,
+          "falsetto": 0.0
+        }
+      },
+      {
+        "song": "ES-Bass-1#Glissando#Cuando Me Enamoro",
+        "n_phonemes": 772,
+        "macro_f1": 0.0865,
+        "f1": {
+          "breathe": 0.0,
+          "pharyngeal": 0.0,
+          "vibrato": 0.0,
+          "glissando": 0.519,
+          "mix": 0.0,
+          "falsetto": 0.0
+        }
+      },
+      {
+        "song": "ES-Bass-1#Mixed_Voice_and_Falsetto#Aire",
+        "n_phonemes": 1279,
+        "macro_f1": 0.3504,
+        "f1": {
+          "breathe": 0.0,
+          "pharyngeal": 0.0,
+          "vibrato": 0.0,
+          "glissando": 0.3799,
+          "mix": 0.8418,
+          "falsetto": 0.8804
+        }
+      },
+      {
+        "song": "ES-Bass-1#Pharyngeal#Tu Sombra En Mi",
+        "n_phonemes": 708,
+        "macro_f1": 0.1924,
+        "f1": {
+          "breathe": 0.0,
+          "pharyngeal": 0.6831,
+          "vibrato": 0.0,
+          "glissando": 0.4713,
+          "mix": 0.0,
+          "falsetto": 0.0
+        }
+      },
+      {
+        "song": "ES-Bass-1#Vibrato#No Llores por Mi Argentina",
+        "n_phonemes": 539,
+        "macro_f1": 0.0465,
+        "f1": {
+          "breathe": 0.0,
+          "pharyngeal": 0.0,
+          "vibrato": 0.0,
+          "glissando": 0.2791,
+          "mix": 0.0,
+          "falsetto": 0.0
+        }
+      },
+      {
+        "song": "ES-Soprano-1#Breathy#call me maybe",
+        "n_phonemes": 891,
+        "macro_f1": 0.332,
+        "f1": {
+          "breathe": 0.7757,
+          "pharyngeal": 0.0,
+          "vibrato": 0.0,
+          "glissando": 0.2396,
+          "mix": 0.9765,
+          "falsetto": 0.0
+        }
+      },
+      {
+        "song": "ES-Soprano-1#Glissando#laedaddehielo",
+        "n_phonemes": 553,
+        "macro_f1": 0.2353,
+        "f1": {
+          "breathe": 0.0,
+          "pharyngeal": 0.0,
+          "vibrato": 0.0,
+          "glissando": 0.4883,
+          "mix": 0.9232,
+          "falsetto": 0.0
+        }
+      },
+      {
+        "song": "ES-Soprano-1#Mixed_Voice_and_Falsetto#Todo de mi",
+        "n_phonemes": 1045,
+        "macro_f1": 0.3254,
+        "f1": {
+          "breathe": 0.0,
+          "pharyngeal": 0.0,
+          "vibrato": 0.0,
+          "glissando": 0.3831,
+          "mix": 0.6632,
+          "falsetto": 0.9064
+        }
+      },
+      {
+        "song": "ES-Soprano-1#Pharyngeal#hell",
+        "n_phonemes": 489,
+        "macro_f1": 0.3438,
+        "f1": {
+          "breathe": 0.0,
+          "pharyngeal": 0.8515,
+          "vibrato": 0.0,
+          "glissando": 0.3887,
+          "mix": 0.8225,
+          "falsetto": 0.0
+        }
+      },
+      {
+        "song": "ES-Soprano-1#Vibrato#wrecking ball",
+        "n_phonemes": 625,
+        "macro_f1": 0.2181,
+        "f1": {
+          "breathe": 0.0,
+          "pharyngeal": 0.3056,
+          "vibrato": 0.0,
+          "glissando": 0.4545,
+          "mix": 0.5484,
+          "falsetto": 0.0
+        }
+      },
+      {
+        "song": "FR-Soprano-1#Breathy#2019",
+        "n_phonemes": 732,
+        "macro_f1": 0.161,
+        "f1": {
+          "breathe": 0.8809,
+          "pharyngeal": 0.0,
+          "vibrato": 0.0,
+          "glissando": 0.0853,
+          "mix": 0.0,
+          "falsetto": 0.0
+        }
+      },
+      {
+        "song": "FR-Soprano-1#Glissando#entre ses bras",
+        "n_phonemes": 418,
+        "macro_f1": 0.0631,
+        "f1": {
+          "breathe": 0.0,
+          "pharyngeal": 0.0,
+          "vibrato": 0.0,
+          "glissando": 0.3786,
+          "mix": 0.0,
+          "falsetto": 0.0
+        }
+      },
+      {
+        "song": "FR-Soprano-1#Mixed_Voice_and_Falsetto#eviter les roses",
+        "n_phonemes": 1550,
+        "macro_f1": 0.1703,
+        "f1": {
+          "breathe": 0.0,
+          "pharyngeal": 0.0,
+          "vibrato": 0.0,
+          "glissando": 0.1826,
+          "mix": 0.4513,
+          "falsetto": 0.3876
+        }
+      },
+      {
+        "song": "FR-Soprano-1#Pharyngeal#lassasymphonie",
+        "n_phonemes": 962,
+        "macro_f1": 0.1163,
+        "f1": {
+          "breathe": 0.0,
+          "pharyngeal": 0.3911,
+          "vibrato": 0.0,
+          "glissando": 0.3067,
+          "mix": 0.0,
+          "falsetto": 0.0
+        }
+      },
+      {
+        "song": "FR-Soprano-1#Vibrato#les capitaines",
+        "n_phonemes": 822,
+        "macro_f1": 0.0354,
+        "f1": {
+          "breathe": 0.0,
+          "pharyngeal": 0.0,
+          "vibrato": 0.0,
+          "glissando": 0.2123,
+          "mix": 0.0,
+          "falsetto": 0.0
+        }
+      },
+      {
+        "song": "FR-Tenor-1#Breathy#avant",
+        "n_phonemes": 547,
+        "macro_f1": 0.4638,
+        "f1": {
+          "breathe": 0.7171,
+          "pharyngeal": 0.0,
+          "vibrato": 0.4845,
+          "glissando": 0.8063,
+          "mix": 0.7748,
+          "falsetto": 0.0
+        }
+      },
+      {
+        "song": "FR-Tenor-1#Glissando#a leve toi",
+        "n_phonemes": 1234,
+        "macro_f1": 0.2668,
+        "f1": {
+          "breathe": 0.0,
+          "pharyngeal": 0.0,
+          "vibrato": 0.7738,
+          "glissando": 0.8273,
+          "mix": 0.0,
+          "falsetto": 0.0
+        }
+      },
+      {
+        "song": "FR-Tenor-1#Mixed_Voice_and_Falsetto#la fleur",
+        "n_phonemes": 354,
+        "macro_f1": 0.3461,
+        "f1": {
+          "breathe": 0.0,
+          "pharyngeal": 0.0,
+          "vibrato": 0.0367,
+          "glissando": 0.7113,
+          "mix": 0.4901,
+          "falsetto": 0.8384
+        }
+      },
+      {
+        "song": "FR-Tenor-1#Pharyngeal#manon",
+        "n_phonemes": 695,
+        "macro_f1": 0.4556,
+        "f1": {
+          "breathe": 0.0,
+          "pharyngeal": 0.6979,
+          "vibrato": 0.6633,
+          "glissando": 0.743,
+          "mix": 0.6292,
+          "falsetto": 0.0
+        }
+      },
+      {
+        "song": "FR-Tenor-1#Vibrato#Les Marionnettes",
+        "n_phonemes": 550,
+        "macro_f1": 0.2449,
+        "f1": {
+          "breathe": 0.0,
+          "pharyngeal": 0.0,
+          "vibrato": 0.7621,
+          "glissando": 0.7071,
+          "mix": 0.0,
+          "falsetto": 0.0
+        }
+      },
+      {
+        "song": "IT-Bass-1#Breathy#Tristezza",
+        "n_phonemes": 993,
+        "macro_f1": 0.3932,
+        "f1": {
+          "breathe": 0.8527,
+          "pharyngeal": 0.0,
+          "vibrato": 0.0,
+          "glissando": 0.5371,
+          "mix": 0.9696,
+          "falsetto": 0.0
+        }
+      },
+      {
+        "song": "IT-Bass-1#Glissando#Ombra mai fu",
+        "n_phonemes": 425,
+        "macro_f1": 0.2888,
+        "f1": {
+          "breathe": 0.0,
+          "pharyngeal": 0.0,
+          "vibrato": 0.0,
+          "glissando": 0.7621,
+          "mix": 0.9708,
+          "falsetto": 0.0
+        }
+      },
+      {
+        "song": "IT-Bass-1#Mixed_Voice_and_Falsetto#Pietà, Signore",
+        "n_phonemes": 1499,
+        "macro_f1": 0.4363,
+        "f1": {
+          "breathe": 0.0,
+          "pharyngeal": 0.0,
+          "vibrato": 0.0,
+          "glissando": 0.7747,
+          "mix": 0.8956,
+          "falsetto": 0.9475
+        }
+      },
+      {
+        "song": "IT-Bass-1#Pharyngeal#Tristezza",
+        "n_phonemes": 627,
+        "macro_f1": 0.3745,
+        "f1": {
+          "breathe": 0.0,
+          "pharyngeal": 0.7037,
+          "vibrato": 0.0,
+          "glissando": 0.6051,
+          "mix": 0.9382,
+          "falsetto": 0.0
+        }
+      },
+      {
+        "song": "IT-Bass-1#Vibrato#Gioia dell'amore",
+        "n_phonemes": 502,
+        "macro_f1": 0.3554,
+        "f1": {
+          "breathe": 0.0,
+          "pharyngeal": 0.0,
+          "vibrato": 0.8343,
+          "glissando": 0.3543,
+          "mix": 0.9438,
+          "falsetto": 0.0
+        }
+      },
+      {
+        "song": "IT-Bass-2#Breathy#Aprile",
+        "n_phonemes": 578,
+        "macro_f1": 0.2113,
+        "f1": {
+          "breathe": 0.786,
+          "pharyngeal": 0.0,
+          "vibrato": 0.0,
+          "glissando": 0.4819,
+          "mix": 0.0,
+          "falsetto": 0.0
+        }
+      },
+      {
+        "song": "IT-Bass-2#Glissando#O cessate di piagarmi",
+        "n_phonemes": 368,
+        "macro_f1": 0.1244,
+        "f1": {
+          "breathe": 0.0,
+          "pharyngeal": 0.0,
+          "vibrato": 0.0,
+          "glissando": 0.7464,
+          "mix": 0.0,
+          "falsetto": 0.0
+        }
+      },
+      {
+        "song": "IT-Bass-2#Mixed_Voice_and_Falsetto#Sogno",
+        "n_phonemes": 812,
+        "macro_f1": 0.2639,
+        "f1": {
+          "breathe": 0.0,
+          "pharyngeal": 0.0,
+          "vibrato": 0.0,
+          "glissando": 0.6596,
+          "mix": 0.0,
+          "falsetto": 0.924
+        }
+      },
+      {
+        "song": "IT-Bass-2#Pharyngeal#Per la gloria d'adorarvi",
+        "n_phonemes": 852,
+        "macro_f1": 0.2849,
+        "f1": {
+          "breathe": 0.0,
+          "pharyngeal": 0.894,
+          "vibrato": 0.0,
+          "glissando": 0.8155,
+          "mix": 0.0,
+          "falsetto": 0.0
+        }
+      },
+      {
+        "song": "IT-Bass-2#Vibrato#Per la gloria d'adorarvi",
+        "n_phonemes": 808,
+        "macro_f1": 0.2035,
+        "f1": {
+          "breathe": 0.0,
+          "pharyngeal": 0.0,
+          "vibrato": 0.4813,
+          "glissando": 0.7398,
+          "mix": 0.0,
+          "falsetto": 0.0
+        }
+      },
+      {
+        "song": "IT-Soprano-1#Breathy#lascia ch'io pianga",
+        "n_phonemes": 266,
+        "macro_f1": 0.1216,
+        "f1": {
+          "breathe": 0.0,
+          "pharyngeal": 0.0,
+          "vibrato": 0.0,
+          "glissando": 0.7299,
+          "mix": 0.0,
+          "falsetto": 0.0
+        }
+      },
+      {
+        "song": "IT-Soprano-1#Glissando#mattinata",
+        "n_phonemes": 592,
+        "macro_f1": 0.1653,
+        "f1": {
+          "breathe": 0.0,
+          "pharyngeal": 0.0,
+          "vibrato": 0.0,
+          "glissando": 0.7024,
+          "mix": 0.0,
+          "falsetto": 0.2893
+        }
+      },
+      {
+        "song": "IT-Soprano-1#Mixed_Voice_and_Falsetto#batti batti",
+        "n_phonemes": 473,
+        "macro_f1": 0.2184,
+        "f1": {
+          "breathe": 0.0,
+          "pharyngeal": 0.0,
+          "vibrato": 0.0,
+          "glissando": 0.8105,
+          "mix": 0.0,
+          "falsetto": 0.5
+        }
+      },
+      {
+        "song": "IT-Soprano-1#Pharyngeal#bella ciao",
+        "n_phonemes": 591,
+        "macro_f1": 0.2512,
+        "f1": {
+          "breathe": 0.354,
+          "pharyngeal": 0.1014,
+          "vibrato": 0.0,
+          "glissando": 0.7772,
+          "mix": 0.1591,
+          "falsetto": 0.1154
+        }
+      },
+      {
+        "song": "IT-Soprano-1#Vibrato#pur dicesti",
+        "n_phonemes": 260,
+        "macro_f1": 0.154,
+        "f1": {
+          "breathe": 0.0,
+          "pharyngeal": 0.0,
+          "vibrato": 0.0,
+          "glissando": 0.8097,
+          "mix": 0.1143,
+          "falsetto": 0.0
+        }
+      },
+      {
+        "song": "JA-Soprano-1#Breathy#さよならの夏～コクリコ坂から～",
+        "n_phonemes": 1405,
+        "macro_f1": 0.1986,
+        "f1": {
+          "breathe": 0.5417,
+          "pharyngeal": 0.0,
+          "vibrato": 0.0,
+          "glissando": 0.25,
+          "mix": 0.0,
+          "falsetto": 0.4
+        }
+      },
+      {
+        "song": "JA-Soprano-1#Glissando#日が落ちるまで",
+        "n_phonemes": 1148,
+        "macro_f1": 0.1613,
+        "f1": {
+          "breathe": 0.0,
+          "pharyngeal": 0.0,
+          "vibrato": 0.0,
+          "glissando": 0.1324,
+          "mix": 0.8356,
+          "falsetto": 0.0
+        }
+      },
+      {
+        "song": "JA-Soprano-1#Mixed_Voice_and_Falsetto#日が落ちるまで",
+        "n_phonemes": 1182,
+        "macro_f1": 0.2769,
+        "f1": {
+          "breathe": 0.0,
+          "pharyngeal": 0.0,
+          "vibrato": 0.0,
+          "glissando": 0.202,
+          "mix": 0.6802,
+          "falsetto": 0.7792
+        }
+      },
+      {
+        "song": "JA-Soprano-1#Pharyngeal#なきむし",
+        "n_phonemes": 1757,
+        "macro_f1": 0.3361,
+        "f1": {
+          "breathe": 0.0,
+          "pharyngeal": 0.9041,
+          "vibrato": 0.0,
+          "glissando": 0.1898,
+          "mix": 0.0,
+          "falsetto": 0.9227
+        }
+      },
+      {
+        "song": "JA-Soprano-1#Vibrato#voyage",
+        "n_phonemes": 1399,
+        "macro_f1": 0.1721,
+        "f1": {
+          "breathe": 0.0,
+          "pharyngeal": 0.0,
+          "vibrato": 0.0,
+          "glissando": 0.1629,
+          "mix": 0.8697,
+          "falsetto": 0.0
+        }
+      },
+      {
+        "song": "JA-Tenor-1#Breathy#銀の龍の背に乗って",
+        "n_phonemes": 1363,
+        "macro_f1": 0.3883,
+        "f1": {
+          "breathe": 0.4939,
+          "pharyngeal": 0.0,
+          "vibrato": 0.0,
+          "glissando": 0.1699,
+          "mix": 0.8121,
+          "falsetto": 0.8538
+        }
+      },
+      {
+        "song": "JA-Tenor-1#Glissando#さんぽ",
+        "n_phonemes": 1040,
+        "macro_f1": 0.1495,
+        "f1": {
+          "breathe": 0.0,
+          "pharyngeal": 0.0,
+          "vibrato": 0.0,
+          "glissando": 0.1911,
+          "mix": 0.7061,
+          "falsetto": 0.0
+        }
+      },
+      {
+        "song": "JA-Tenor-1#Mixed_Voice_and_Falsetto#ドラえもんのうた",
+        "n_phonemes": 771,
+        "macro_f1": 0.3113,
+        "f1": {
+          "breathe": 0.0,
+          "pharyngeal": 0.0,
+          "vibrato": 0.0,
+          "glissando": 0.2364,
+          "mix": 0.8029,
+          "falsetto": 0.8285
+        }
+      },
+      {
+        "song": "JA-Tenor-1#Pharyngeal#さんぽ",
+        "n_phonemes": 1077,
+        "macro_f1": 0.2551,
+        "f1": {
+          "breathe": 0.0,
+          "pharyngeal": 0.7253,
+          "vibrato": 0.0,
+          "glissando": 0.1287,
+          "mix": 0.6765,
+          "falsetto": 0.0
+        }
+      },
+      {
+        "song": "JA-Tenor-1#Vibrato#Heartful Song",
+        "n_phonemes": 442,
+        "macro_f1": 0.1864,
+        "f1": {
+          "breathe": 0.0,
+          "pharyngeal": 0.0,
+          "vibrato": 0.2308,
+          "glissando": 0.1277,
+          "mix": 0.7601,
+          "falsetto": 0.0
+        }
+      },
+      {
+        "song": "KO-Soprano-1#Breathy#도망가자",
+        "n_phonemes": 299,
+        "macro_f1": 0.0862,
+        "f1": {
+          "breathe": 0.5172,
+          "pharyngeal": 0.0,
+          "vibrato": 0.0,
+          "glissando": 0.0,
+          "mix": 0.0,
+          "falsetto": 0.0
+        }
+      },
+      {
+        "song": "KO-Soprano-1#Glissando#눈, 코, 입",
+        "n_phonemes": 458,
+        "macro_f1": 0.0062,
+        "f1": {
+          "breathe": 0.0,
+          "pharyngeal": 0.0,
+          "vibrato": 0.0,
+          "glissando": 0.0374,
+          "mix": 0.0,
+          "falsetto": 0.0
+        }
+      },
+      {
+        "song": "KO-Soprano-1#Mixed_Voice_and_Falsetto#가을 아침",
+        "n_phonemes": 658,
+        "macro_f1": 0.0796,
+        "f1": {
+          "breathe": 0.0,
+          "pharyngeal": 0.0,
+          "vibrato": 0.0,
+          "glissando": 0.1053,
+          "mix": 0.1869,
+          "falsetto": 0.1852
+        }
+      },
+      {
+        "song": "KO-Soprano-1#Pharyngeal#사건의 지평선",
+        "n_phonemes": 848,
+        "macro_f1": 0.0364,
+        "f1": {
+          "breathe": 0.0,
+          "pharyngeal": 0.2186,
+          "vibrato": 0.0,
+          "glissando": 0.0,
+          "mix": 0.0,
+          "falsetto": 0.0
+        }
+      },
+      {
+        "song": "KO-Soprano-1#Vibrato#사랑이 그렇게",
+        "n_phonemes": 301,
+        "macro_f1": 0.0198,
+        "f1": {
+          "breathe": 0.0,
+          "pharyngeal": 0.0,
+          "vibrato": 0.0541,
+          "glissando": 0.0645,
+          "mix": 0.0,
+          "falsetto": 0.0
+        }
+      },
+      {
+        "song": "KO-Soprano-2#Breathy#사계",
+        "n_phonemes": 1565,
+        "macro_f1": 0.2828,
+        "f1": {
+          "breathe": 0.6076,
+          "pharyngeal": 0.0,
+          "vibrato": 0.0,
+          "glissando": 0.2034,
+          "mix": 0.8861,
+          "falsetto": 0.0
+        }
+      },
+      {
+        "song": "KO-Soprano-2#Glissando#또 한 번 사랑해",
+        "n_phonemes": 1062,
+        "macro_f1": 0.1836,
+        "f1": {
+          "breathe": 0.0,
+          "pharyngeal": 0.0,
+          "vibrato": 0.0,
+          "glissando": 0.2744,
+          "mix": 0.8271,
+          "falsetto": 0.0
+        }
+      },
+      {
+        "song": "KO-Soprano-2#Mixed_Voice_and_Falsetto#ur",
+        "n_phonemes": 880,
+        "macro_f1": 0.2463,
+        "f1": {
+          "breathe": 0.0,
+          "pharyngeal": 0.0,
+          "vibrato": 0.0,
+          "glissando": 0.3399,
+          "mix": 0.5161,
+          "falsetto": 0.622
+        }
+      },
+      {
+        "song": "KO-Soprano-2#Pharyngeal#눈, 코, 입",
+        "n_phonemes": 2402,
+        "macro_f1": 0.2983,
+        "f1": {
+          "breathe": 0.0,
+          "pharyngeal": 0.5988,
+          "vibrato": 0.0,
+          "glissando": 0.2958,
+          "mix": 0.8949,
+          "falsetto": 0.0
+        }
+      },
+      {
+        "song": "KO-Soprano-2#Vibrato#유리구슬",
+        "n_phonemes": 659,
+        "macro_f1": 0.1798,
+        "f1": {
+          "breathe": 0.0,
+          "pharyngeal": 0.0,
+          "vibrato": 0.0,
+          "glissando": 0.1522,
+          "mix": 0.9264,
+          "falsetto": 0.0
+        }
+      },
+      {
+        "song": "KO-Tenor-1#Breathy#사랑은 벌이다",
+        "n_phonemes": 586,
+        "macro_f1": 0.1913,
+        "f1": {
+          "breathe": 0.562,
+          "pharyngeal": 0.0,
+          "vibrato": 0.0,
+          "glissando": 0.0213,
+          "mix": 0.5642,
+          "falsetto": 0.0
+        }
+      },
+      {
+        "song": "KO-Tenor-1#Glissando#단 한번의 사랑",
+        "n_phonemes": 1476,
+        "macro_f1": 0.1128,
+        "f1": {
+          "breathe": 0.0,
+          "pharyngeal": 0.0,
+          "vibrato": 0.0,
+          "glissando": 0.0856,
+          "mix": 0.591,
+          "falsetto": 0.0
+        }
+      },
+      {
+        "song": "KO-Tenor-1#Mixed_Voice_and_Falsetto#모든 날, 모든 순간",
+        "n_phonemes": 1466,
+        "macro_f1": 0.251,
+        "f1": {
+          "breathe": 0.0,
+          "pharyngeal": 0.0,
+          "vibrato": 0.0,
+          "glissando": 0.1884,
+          "mix": 0.6326,
+          "falsetto": 0.6852
+        }
+      },
+      {
+        "song": "KO-Tenor-1#Pharyngeal#걱정말아요 그대",
+        "n_phonemes": 583,
+        "macro_f1": 0.159,
+        "f1": {
+          "breathe": 0.0,
+          "pharyngeal": 0.6649,
+          "vibrato": 0.0,
+          "glissando": 0.0377,
+          "mix": 0.2514,
+          "falsetto": 0.0
+        }
+      },
+      {
+        "song": "KO-Tenor-1#Vibrato#일년을 하루 같이",
+        "n_phonemes": 1003,
+        "macro_f1": 0.2406,
+        "f1": {
+          "breathe": 0.0,
+          "pharyngeal": 0.0,
+          "vibrato": 0.5464,
+          "glissando": 0.1266,
+          "mix": 0.7708,
+          "falsetto": 0.0
+        }
+      },
+      {
+        "song": "RU-Alto-1#Breathy#Зачем",
+        "n_phonemes": 539,
+        "macro_f1": 0.1347,
+        "f1": {
+          "breathe": 0.5198,
+          "pharyngeal": 0.0,
+          "vibrato": 0.0,
+          "glissando": 0.2886,
+          "mix": 0.0,
+          "falsetto": 0.0
+        }
+      },
+      {
+        "song": "RU-Alto-1#Glissando#Колыбельная",
+        "n_phonemes": 593,
+        "macro_f1": 0.091,
+        "f1": {
+          "breathe": 0.0,
+          "pharyngeal": 0.0,
+          "vibrato": 0.0,
+          "glissando": 0.5459,
+          "mix": 0.0,
+          "falsetto": 0.0
+        }
+      },
+      {
+        "song": "RU-Alto-1#Mixed_Voice_and_Falsetto#Мальчик мой",
+        "n_phonemes": 1024,
+        "macro_f1": 0.2113,
+        "f1": {
+          "breathe": 0.0,
+          "pharyngeal": 0.0,
+          "vibrato": 0.0,
+          "glissando": 0.2051,
+          "mix": 0.3925,
+          "falsetto": 0.67
+        }
+      },
+      {
+        "song": "RU-Alto-1#Pharyngeal#Аня Облонская",
+        "n_phonemes": 923,
+        "macro_f1": 0.1212,
+        "f1": {
+          "breathe": 0.0,
+          "pharyngeal": 0.5302,
+          "vibrato": 0.0,
+          "glissando": 0.1383,
+          "mix": 0.0354,
+          "falsetto": 0.0234
+        }
+      },
+      {
+        "song": "RU-Alto-1#Vibrato#Если тебя со мною нет",
+        "n_phonemes": 1103,
+        "macro_f1": 0.087,
+        "f1": {
+          "breathe": 0.0,
+          "pharyngeal": 0.0,
+          "vibrato": 0.1563,
+          "glissando": 0.2961,
+          "mix": 0.0698,
+          "falsetto": 0.0
+        }
+      },
+      {
+        "song": "ZH-Alto-1#Breathy#有一种悲伤",
+        "n_phonemes": 500,
+        "macro_f1": 0.1558,
+        "f1": {
+          "breathe": 0.4375,
+          "pharyngeal": 0.0,
+          "vibrato": 0.0,
+          "glissando": 0.4976,
+          "mix": 0.0,
+          "falsetto": 0.0
+        }
+      },
+      {
+        "song": "ZH-Alto-1#Glissando#修炼爱情",
+        "n_phonemes": 765,
+        "macro_f1": 0.0761,
+        "f1": {
+          "breathe": 0.0,
+          "pharyngeal": 0.0,
+          "vibrato": 0.0,
+          "glissando": 0.4564,
+          "mix": 0.0,
+          "falsetto": 0.0
+        }
+      },
+      {
+        "song": "ZH-Alto-1#Mixed_Voice_and_Falsetto#可乐",
+        "n_phonemes": 1334,
+        "macro_f1": 0.209,
+        "f1": {
+          "breathe": 0.0,
+          "pharyngeal": 0.0,
+          "vibrato": 0.0,
+          "glissando": 0.5782,
+          "mix": 0.3909,
+          "falsetto": 0.2851
+        }
+      },
+      {
+        "song": "ZH-Alto-1#Pharyngeal#人质",
+        "n_phonemes": 353,
+        "macro_f1": 0.2864,
+        "f1": {
+          "breathe": 0.0,
+          "pharyngeal": 0.6583,
+          "vibrato": 0.0,
+          "glissando": 0.5,
+          "mix": 0.56,
+          "falsetto": 0.0
+        }
+      },
+      {
+        "song": "ZH-Alto-1#Vibrato#我喜欢上你时的内心活动",
+        "n_phonemes": 905,
+        "macro_f1": 0.1301,
+        "f1": {
+          "breathe": 0.0,
+          "pharyngeal": 0.0,
+          "vibrato": 0.1951,
+          "glissando": 0.5853,
+          "mix": 0.0,
+          "falsetto": 0.0
+        }
+      },
+      {
+        "song": "ZH-Tenor-1#Breathy#借",
+        "n_phonemes": 1063,
+        "macro_f1": 0.2173,
+        "f1": {
+          "breathe": 0.9066,
+          "pharyngeal": 0.0,
+          "vibrato": 0.0,
+          "glissando": 0.3971,
+          "mix": 0.0,
+          "falsetto": 0.0
+        }
+      },
+      {
+        "song": "ZH-Tenor-1#Glissando#遇见",
+        "n_phonemes": 516,
+        "macro_f1": 0.0992,
+        "f1": {
+          "breathe": 0.0,
+          "pharyngeal": 0.0,
+          "vibrato": 0.1538,
+          "glissando": 0.3902,
+          "mix": 0.0,
+          "falsetto": 0.0513
+        }
+      },
+      {
+        "song": "ZH-Tenor-1#Mixed_Voice_and_Falsetto#终于等到你",
+        "n_phonemes": 1925,
+        "macro_f1": 0.3314,
+        "f1": {
+          "breathe": 0.0,
+          "pharyngeal": 0.0,
+          "vibrato": 0.0,
+          "glissando": 0.4918,
+          "mix": 0.591,
+          "falsetto": 0.9058
+        }
+      },
+      {
+        "song": "ZH-Tenor-1#Pharyngeal#雪落下的声音",
+        "n_phonemes": 704,
+        "macro_f1": 0.3138,
+        "f1": {
+          "breathe": 0.0,
+          "pharyngeal": 0.7972,
+          "vibrato": 0.0,
+          "glissando": 0.5412,
+          "mix": 0.5443,
+          "falsetto": 0.0
+        }
+      },
+      {
+        "song": "ZH-Tenor-1#Vibrato#我真的受伤了",
+        "n_phonemes": 950,
+        "macro_f1": 0.1581,
+        "f1": {
+          "breathe": 0.0,
+          "pharyngeal": 0.0,
+          "vibrato": 0.47,
+          "glissando": 0.4786,
+          "mix": 0.0,
+          "falsetto": 0.0
+        }
+      }
+    ]
+  },
+  "by_group": {
+    "language": {
+      "mean": 0.5276,
+      "std": 0.0923,
+      "min": 0.3217,
+      "groups": [
+        {
+          "name": "Chinese",
+          "n_phonemes": 9015,
+          "macro_f1": 0.5326
+        },
+        {
+          "name": "English",
+          "n_phonemes": 17407,
+          "macro_f1": 0.5948
+        },
+        {
+          "name": "French",
+          "n_phonemes": 7864,
+          "macro_f1": 0.5788
+        },
+        {
+          "name": "German",
+          "n_phonemes": 5739,
+          "macro_f1": 0.5315
+        },
+        {
+          "name": "Italian",
+          "n_phonemes": 9646,
+          "macro_f1": 0.6812
+        },
+        {
+          "name": "Japanese",
+          "n_phonemes": 11584,
+          "macro_f1": 0.5187
+        },
+        {
+          "name": "Korean",
+          "n_phonemes": 14246,
+          "macro_f1": 0.4701
+        },
+        {
+          "name": "Russian",
+          "n_phonemes": 4182,
+          "macro_f1": 0.3217
+        },
+        {
+          "name": "Spanish",
+          "n_phonemes": 7878,
+          "macro_f1": 0.5194
+        }
+      ]
+    },
+    "singer": {
+      "mean": 0.4839,
+      "std": 0.1516,
+      "min": 0.1321,
+      "groups": [
+        {
+          "name": "DE-Soprano-1",
+          "n_phonemes": 3075,
+          "macro_f1": 0.5365
+        },
+        {
+          "name": "DE-Tenor-1",
+          "n_phonemes": 2664,
+          "macro_f1": 0.5037
+        },
+        {
+          "name": "EN-Alto-1",
+          "n_phonemes": 8184,
+          "macro_f1": 0.4004
+        },
+        {
+          "name": "EN-Alto-2",
+          "n_phonemes": 3374,
+          "macro_f1": 0.5995
+        },
+        {
+          "name": "EN-Tenor-1",
+          "n_phonemes": 5849,
+          "macro_f1": 0.6827
+        },
+        {
+          "name": "ES-Bass-1",
+          "n_phonemes": 4275,
+          "macro_f1": 0.4357
+        },
+        {
+          "name": "ES-Soprano-1",
+          "n_phonemes": 3603,
+          "macro_f1": 0.5801
+        },
+        {
+          "name": "FR-Soprano-1",
+          "n_phonemes": 4484,
+          "macro_f1": 0.3588
+        },
+        {
+          "name": "FR-Tenor-1",
+          "n_phonemes": 3380,
+          "macro_f1": 0.661
+        },
+        {
+          "name": "IT-Bass-1",
+          "n_phonemes": 4046,
+          "macro_f1": 0.7613
+        },
+        {
+          "name": "IT-Bass-2",
+          "n_phonemes": 3418,
+          "macro_f1": 0.5965
+        },
+        {
+          "name": "IT-Soprano-1",
+          "n_phonemes": 2182,
+          "macro_f1": 0.2432
+        },
+        {
+          "name": "JA-Soprano-1",
+          "n_phonemes": 6891,
+          "macro_f1": 0.5224
+        },
+        {
+          "name": "JA-Tenor-1",
+          "n_phonemes": 4693,
+          "macro_f1": 0.4855
+        },
+        {
+          "name": "KO-Soprano-1",
+          "n_phonemes": 2564,
+          "macro_f1": 0.1321
+        },
+        {
+          "name": "KO-Soprano-2",
+          "n_phonemes": 6568,
+          "macro_f1": 0.4679
+        },
+        {
+          "name": "KO-Tenor-1",
+          "n_phonemes": 5114,
+          "macro_f1": 0.4164
+        },
+        {
+          "name": "RU-Alto-1",
+          "n_phonemes": 4182,
+          "macro_f1": 0.3217
+        },
+        {
+          "name": "ZH-Alto-1",
+          "n_phonemes": 3857,
+          "macro_f1": 0.3553
+        },
+        {
+          "name": "ZH-Tenor-1",
+          "n_phonemes": 5158,
+          "macro_f1": 0.6172
+        }
+      ]
+    }
+  },
+  "split": "test",
+  "cache_dir": "E:/project/GTSinger/data/frame_cache",
+  "metadata_path": "E:\\project\\GTSinger\\raw\\meta\\metadata_all.json",
+  "calibration": {
+    "fit_split": "val",
+    "fit_note_mode": "cache",
+    "threshold": 0.8,
+    "classes": [
+      "breathe",
+      "pharyngeal",
+      "vibrato",
+      "glissando",
+      "mix",
+      "falsetto"
+    ],
+    "scale": [
+      0.862679,
+      0.76713,
+      1.121705,
+      1.068987,
+      0.761928,
+      0.812229
+    ],
+    "bias": [
+      0.578048,
+      0.739001,
+      0.614092,
+      1.840912,
+      1.927441,
+      0.798774
+    ],
+    "raw_threshold_prob": [
+      0.718474,
+      0.699262,
+      0.665615,
+      0.395254,
+      0.329547,
+      0.673343
+    ],
+    "raw_val_best_f1": [
+      0.578325,
+      0.527058,
+      0.525728,
+      0.625903,
+      0.766547,
+      0.735
+    ],
+    "ckpt_step": 12000,
+    "fit_metrics_before": {
+      "frame_macro_f1": 0.5587,
+      "phoneme_macro_f1": 0.5209
+    },
+    "fit_metrics_after": {
+      "frame_macro_f1": 0.6264,
+      "phoneme_macro_f1": 0.5997
+    }
+  },
+  "elapsed_s": 14.4,
+  "note_mode": "zeros"
+}

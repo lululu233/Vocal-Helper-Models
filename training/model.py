@@ -1,0 +1,145 @@
+"""Frame-level causal technique model (streaming, ONNX-friendly).
+
+Input:  mel [B, T, 80] log10 mel (plugin preprocessing) + f0_hz [B, T] (0 = unvoiced)
+Output: logits [B, T, 6] for [breathe, pharyngeal, vibrato, glissando, mix, falsetto]
+
+Receptive field with default dilations (1, 1, 2, 4, 8, 16) and kernel 5 is 129 frames,
+well inside the plugin's 188-frame (~1 s) sliding window.
+"""
+import torch
+import torch.nn as nn
+import torch.nn.functional as F
+
+TECH_NAMES = ['breathe', 'pharyngeal', 'vibrato', 'glissando', 'mix', 'falsetto']
+N_MELS = 80
+DEFAULT_DILATIONS = (1, 1, 2, 4, 8, 16)
+
+
+class CausalDepthwiseConv(nn.Module):
+    def __init__(self, channels: int, kernel_size: int, dilation: int):
+        super().__init__()
+        self.pad = (kernel_size - 1) * dilation
+        self.conv = nn.Conv1d(channels, channels, kernel_size, dilation=dilation, groups=channels)
+
+    def forward(self, x):
+        if self.pad > 0:
+            x = F.pad(x, (self.pad, 0))
+        return self.conv(x)
+
+
+class GatedTCNBlock(nn.Module):
+    def __init__(self, hidden: int, kernel_size: int, dilation: int, dropout: float):
+        super().__init__()
+        self.norm = nn.LayerNorm(hidden)
+        self.dw = CausalDepthwiseConv(hidden, kernel_size, dilation)
+        self.pw = nn.Conv1d(hidden, hidden * 2, kernel_size=1)
+        self.proj = nn.Conv1d(hidden, hidden, kernel_size=1)
+        self.drop = nn.Dropout(dropout)
+
+    def forward(self, x):  # [B, T, C]
+        h = self.norm(x).transpose(1, 2)
+        h = self.dw(h)
+        h = self.pw(h)
+        h = F.glu(h, dim=1)
+        h = self.proj(h).transpose(1, 2)
+        return x + self.drop(h)
+
+
+class FrameTechNet(nn.Module):
+    def __init__(self, hidden: int = 128, kernel_size: int = 5, dropout: float = 0.1,
+                 dilations=DEFAULT_DILATIONS, note_dim: int = 0, use_dsp_feats: bool = False):
+        super().__init__()
+        self.use_dsp_feats = bool(use_dsp_feats)
+        self.config = {
+            'hidden': hidden,
+            'kernel_size': kernel_size,
+            'dropout': dropout,
+            'dilations': list(dilations),
+            'note_dim': int(note_dim),
+            'use_dsp_feats': self.use_dsp_feats,
+        }
+        self.note_dim = int(note_dim)
+        extra = 8 if self.use_dsp_feats else 0
+        self.register_buffer('mel_mean', torch.zeros(N_MELS))
+        self.register_buffer('mel_std', torch.ones(N_MELS))
+        self.register_buffer('avg_w12', torch.full((1, 1, 12), 1.0 / 12.0), persistent=False)
+        self.register_buffer('spec_axis', torch.linspace(-1.0, 1.0, N_MELS), persistent=False)
+        self.in_proj = nn.Linear(N_MELS + 2 + extra + self.note_dim, hidden)
+        self.blocks = nn.ModuleList(
+            [GatedTCNBlock(hidden, kernel_size, int(d), dropout) for d in dilations]
+        )
+        self.out_norm = nn.LayerNorm(hidden)
+        self.head = nn.Linear(hidden, len(TECH_NAMES))
+        self.drop = nn.Dropout(dropout)
+
+    def set_norm(self, mean, std):
+        self.mel_mean.copy_(torch.as_tensor(mean, dtype=torch.float32))
+        self.mel_std.copy_(torch.as_tensor(std, dtype=torch.float32))
+
+    @staticmethod
+    def _shift(x, k):
+        t = x.shape[1]
+        return F.pad(x.unsqueeze(1), (k, 0))[:, 0, :t]
+
+    @staticmethod
+    def _causal_avg(x, weight):
+        t = x.shape[1]
+        k = weight.shape[-1]
+        return F.conv1d(F.pad(x.unsqueeze(1), (k - 1, 0)), weight)[:, 0, :t]
+
+    def forward(self, mel, f0_hz, note_feat=None):
+        x = (mel - self.mel_mean) / self.mel_std
+        voiced = (f0_hz > 1.0).to(mel.dtype)
+        semis = torch.where(
+            voiced > 0,
+            torch.log2(f0_hz.clamp(min=40.0) / 440.0) * (12.0 / 24.0),
+            torch.zeros_like(f0_hz),
+        )
+        parts = [x, semis.unsqueeze(-1), voiced.unsqueeze(-1)]
+        if self.use_dsp_feats:
+            s = semis * voiced
+            d4 = s - self._shift(s, 4)
+            d8 = s - self._shift(s, 8)
+            d16 = s - self._shift(s, 16)
+            m1 = self._causal_avg(s, self.avg_w12)
+            m2 = self._causal_avg(s * s, self.avg_w12)
+            std12 = torch.sqrt((m2 - m1 * m1).clamp(min=0.0) + 1e-8)
+            vfrac = self._causal_avg(voiced, self.avg_w12)
+            energy = x.mean(dim=-1)
+            slope = (x * self.spec_axis).mean(dim=-1)
+            flux = (x - F.pad(x[:, :-1, :], (0, 0, 1, 0))).abs().mean(dim=-1)
+            extra = torch.stack([d4, d8, d16, std12, vfrac, energy, slope, flux], dim=-1)
+            parts.append(extra)
+        if self.note_dim > 0:
+            if note_feat is None:
+                note_feat = torch.zeros(
+                    (*mel.shape[:2], self.note_dim), dtype=mel.dtype, device=mel.device
+                )
+            parts.append(note_feat)
+        feats = torch.cat(parts, dim=-1)
+        h = F.silu(self.in_proj(feats))
+        h = self.drop(h)
+        for blk in self.blocks:
+            h = blk(h)
+        return self.head(self.drop(self.out_norm(h)))
+
+
+class FrameTechExport(nn.Module):
+    """ONNX export wrapper: raw inputs -> calibrated sigmoid probs [1, T, 6]."""
+
+    def __init__(self, net: FrameTechNet, scale=None, bias=None):
+        super().__init__()
+        self.net = net
+        if scale is None:
+            scale = torch.ones(len(TECH_NAMES))
+        if bias is None:
+            bias = torch.zeros(len(TECH_NAMES))
+        self.register_buffer('cal_scale', torch.as_tensor(scale, dtype=torch.float32))
+        self.register_buffer('cal_bias', torch.as_tensor(bias, dtype=torch.float32))
+
+    def forward(self, mel, f0_hz, note_feat=None):
+        if self.net.note_dim > 0:
+            z = self.net(mel, f0_hz, note_feat)
+        else:
+            z = self.net(mel, f0_hz)
+        return torch.sigmoid(z * self.cal_scale + self.cal_bias)

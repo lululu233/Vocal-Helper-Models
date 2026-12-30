@@ -1,0 +1,140 @@
+{
+  "dataset": "GTSinger full (9 languages, 20 singers, 28,628 items, 81.04 h)",
+  "split": {
+    "train_items": 24271,
+    "train_songs": 1140,
+    "train_hours": 68.27,
+    "val_items": 2406,
+    "val_songs": 118,
+    "val_hours": 6.98,
+    "test_items": 1951,
+    "test_songs": 100,
+    "test_hours": 5.78
+  },
+  "preprocessing": {
+    "sr": 24000,
+    "hop": 128,
+    "n_fft": 512,
+    "win": 512,
+    "n_mels": 80,
+    "fmin": 30,
+    "fmax": 12000,
+    "log": "log10(max(1e-6, mel))",
+    "loud_norm": false,
+    "f0": "pyworld harvest for training, YIN at runtime"
+  },
+  "phases": [
+    {
+      "name": "phase1_cn_arch_full",
+      "steps": 30000,
+      "hidden": 128,
+      "dilations": [
+        1,
+        1,
+        2,
+        4,
+        8,
+        16
+      ],
+      "crop_len": 188,
+      "aug": "strong",
+      "noise_prob": 0.65,
+      "init": "data/frame_model/best.pt"
+    },
+    {
+      "name": "phase2_big",
+      "steps": 25000,
+      "hidden": 160,
+      "dilations": [
+        1,
+        1,
+        2,
+        4,
+        8,
+        16,
+        32
+      ],
+      "use_dsp_feats": true,
+      "crop_len": 282,
+      "aug": "strong",
+      "noise_prob": 0.65
+    },
+    {
+      "name": "phase3_score",
+      "steps": 18000,
+      "hidden": 160,
+      "dilations": [
+        1,
+        1,
+        2,
+        4,
+        8,
+        16,
+        32
+      ],
+      "use_dsp_feats": true,
+      "note_dim": 3,
+      "note_dropout": 0.3,
+      "crop_len": 282,
+      "aug": "strong",
+      "noise_prob": 0.65,
+      "init": "phase2_big/best.pt",
+      "lr": 0.0008
+    },
+    {
+      "name": "phase3b_phoneme",
+      "steps": 12000,
+      "hidden": 160,
+      "dilations": [
+        1,
+        1,
+        2,
+        4,
+        8,
+        16,
+        32
+      ],
+      "use_dsp_feats": true,
+      "note_dim": 6,
+      "note_dropout": 0.3,
+      "phon_fallback_dropout": 0.15,
+      "crop_len": 282,
+      "aug": "strong",
+      "noise_prob": 0.65,
+      "init": "phase3_score/best.pt",
+      "lr": 0.0006
+    }
+  ],
+  "calibration": {
+    "method": "per-class temperature scale (val NLL) + bias mapping val-optimal F1 threshold to 0.8",
+    "fit_split": "val",
+    "note_mode": "cache"
+  },
+  "export": {
+    "static_t": 282,
+    "opset": 17,
+    "onnx_sha256": "b0fcec6df117d14db2943928f7a7143135d6d54f1431e3f5f14d092057287a98"
+  },
+  "metrics": {
+    "test_on_frame": {
+      "f1": 0.6394,
+      "ap": 0.6892,
+      "auc": 0.914
+    },
+    "test_off_frame": {
+      "f1": 0.613,
+      "ap": 0.6487,
+      "auc": 0.8956
+    },
+    "test_fallback_frame": {
+      "f1": 0.6392,
+      "ap": 0.6888,
+      "auc": 0.9139
+    },
+    "dsp_compare_frame": {
+      "model_f1": 0.6396,
+      "dsp_f1": 0.2922
+    }
+  },
+  "notes": "Phase 3b phoneme-boundary features add negligible gain (+0.0002 F1) over note-level fallback; model improvement over Phase 3 is mainly additional training. MUSAN mirror was too slow, synthetic colored-noise bank used."
+}
