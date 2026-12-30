@@ -1,0 +1,45 @@
+[train_v2] device=cuda
+[ram-cache] loaded 26677 items / 75.3 h (8.13 GB mel) in 10.8s
+[train_v2] items train=24271 val=2406 test=1951 noise_clips=480 note=yes
+[train_v2] label rates=[0.057, 0.0567, 0.055, 0.2765, 0.2971, 0.1162] pos_weight=[2.441, 2.448, 2.486, 1.0, 1.0, 1.654]
+[train_v2] init from E:/project/GTSinger/models/v2_phase2/ds_h160_t512/init_strided.pt: loaded 68, skipped []
+[train_v2] model params=593446 config={'hidden': 160, 'kernel_size': 5, 'dropout': 0.1, 'dilations': [1, 1, 2, 4, 8, 16, 32], 'note_dim': 6, 'use_dsp_feats': True, 'use_dsp_v2': False, 'stride': 2} crop_len=512 aug=strong noise_prob=0.65 focal=0.0 ema=0.999 phon_aux=0.0 kd=1.0
+[train_v2] teacher cache=E:/project/GTSinger/data/teacher_cache_noph/teacher_logits.f16 frames=54700216 lambda=1.0 T=1.0 ram=True
+[train_v2] pos index: [2578649, 2512497, 2469453, 12644384, 13399976, 5471754]
+[train_v2] step 500/12000 loss=0.6620 hard=0.3629 kd=0.2991 lr=4.00e-04 elapsed=20s
+[train_v2] step 1000/12000 loss=0.6694 hard=0.3669 kd=0.3025 lr=3.98e-04 elapsed=38s
+[train_v2] step 1500/12000 loss=0.6629 hard=0.3622 kd=0.3007 lr=3.93e-04 elapsed=56s
+[train_v2] step 2000/12000 loss=0.6596 hard=0.3605 kd=0.2991 lr=3.84e-04 elapsed=74s
+[val] step 2000 macro_ap=0.7002 macro_auc=0.9225 macro_f1=0.5634 (8.3s)
+[train_v2] saved best.pt (macro_ap=0.7002, step=2000)
+[train_v2] step 2500/12000 loss=0.6556 hard=0.3574 kd=0.2983 lr=3.72e-04 elapsed=100s
+[train_v2] step 3000/12000 loss=0.6513 hard=0.3550 kd=0.2963 lr=3.56e-04 elapsed=118s
+[train_v2] step 3500/12000 loss=0.6488 hard=0.3536 kd=0.2953 lr=3.38e-04 elapsed=136s
+[train_v2] step 4000/12000 loss=0.6458 hard=0.3512 kd=0.2946 lr=3.17e-04 elapsed=154s
+[val] step 4000 macro_ap=0.7008 macro_auc=0.9236 macro_f1=0.5709 (8.0s)
+[train_v2] saved best.pt (macro_ap=0.7008, step=4000)
+[train_v2] step 4500/12000 loss=0.6447 hard=0.3509 kd=0.2938 lr=2.95e-04 elapsed=180s
+[train_v2] step 5000/12000 loss=0.6412 hard=0.3490 kd=0.2922 lr=2.70e-04 elapsed=197s
+[train_v2] step 5500/12000 loss=0.6364 hard=0.3446 kd=0.2919 lr=2.45e-04 elapsed=215s
+[train_v2] step 6000/12000 loss=0.6352 hard=0.3444 kd=0.2908 lr=2.18e-04 elapsed=233s
+[val] step 6000 macro_ap=0.7019 macro_auc=0.9241 macro_f1=0.5753 (7.9s)
+[train_v2] saved best.pt (macro_ap=0.7019, step=6000)
+[train_v2] step 6500/12000 loss=0.6329 hard=0.3435 kd=0.2894 lr=1.92e-04 elapsed=259s
+[train_v2] step 7000/12000 loss=0.6232 hard=0.3372 kd=0.2859 lr=1.65e-04 elapsed=277s
+[train_v2] step 7500/12000 loss=0.6255 hard=0.3386 kd=0.2869 lr=1.40e-04 elapsed=294s
+[train_v2] step 8000/12000 loss=0.6247 hard=0.3378 kd=0.2869 lr=1.15e-04 elapsed=312s
+[val] step 8000 macro_ap=0.7057 macro_auc=0.9248 macro_f1=0.5794 (8.0s)
+[train_v2] saved best.pt (macro_ap=0.7057, step=8000)
+[train_v2] step 8500/12000 loss=0.6221 hard=0.3363 kd=0.2858 lr=9.26e-05 elapsed=338s
+[train_v2] step 9000/12000 loss=0.6180 hard=0.3335 kd=0.2845 lr=7.19e-05 elapsed=356s
+[train_v2] step 9500/12000 loss=0.6185 hard=0.3340 kd=0.2845 lr=5.38e-05 elapsed=373s
+[train_v2] step 10000/12000 loss=0.6163 hard=0.3331 kd=0.2832 lr=3.84e-05 elapsed=391s
+[val] step 10000 macro_ap=0.7079 macro_auc=0.9252 macro_f1=0.5823 (7.9s)
+[train_v2] saved best.pt (macro_ap=0.7079, step=10000)
+[train_v2] step 10500/12000 loss=0.6171 hard=0.3336 kd=0.2835 lr=2.62e-05 elapsed=417s
+[train_v2] step 11000/12000 loss=0.6120 hard=0.3298 kd=0.2822 lr=1.72e-05 elapsed=435s
+[train_v2] step 11500/12000 loss=0.6119 hard=0.3299 kd=0.2820 lr=1.18e-05 elapsed=452s
+[train_v2] step 12000/12000 loss=0.6101 hard=0.3289 kd=0.2812 lr=1.00e-05 elapsed=470s
+[val] step 12000 macro_ap=0.7088 macro_auc=0.9253 macro_f1=0.5831 (8.0s)
+[train_v2] saved best.pt (macro_ap=0.7088, step=12000)
+[train_v2] done in 478s; best macro_ap=0.7088 @ step 12000

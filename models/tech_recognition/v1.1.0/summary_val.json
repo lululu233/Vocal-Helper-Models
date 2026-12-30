@@ -1,0 +1,92 @@
+{
+  "ckpt": "E:/project/GTSinger/models/v1.1.0/best.pt",
+  "step": 8000,
+  "threshold": 0.8,
+  "calibration": {
+    "fit_split": "val",
+    "fit_note_mode": "cache",
+    "balance": "group",
+    "threshold": 0.8,
+    "classes": [
+      "breathe",
+      "pharyngeal",
+      "vibrato",
+      "glissando",
+      "mix",
+      "falsetto"
+    ],
+    "scale": [
+      0.960144,
+      0.799455,
+      1.011039,
+      1.042156,
+      0.902851,
+      0.837312
+    ],
+    "bias": [
+      0.715348,
+      1.345202,
+      0.761682,
+      2.005586,
+      1.655132,
+      0.304436
+    ],
+    "raw_threshold_prob": [
+      0.667921,
+      0.512847,
+      0.649716,
+      0.355662,
+      0.426104,
+      0.784496
+    ],
+    "raw_val_best_f1": [
+      0.696819,
+      0.611897,
+      0.569784,
+      0.647466,
+      0.823462,
+      0.719237
+    ],
+    "ckpt_step": 8000,
+    "n_fit_frames": 4710177,
+    "n_groups": 5,
+    "fit_metrics_before": {
+      "frame_macro_f1": 0.5913,
+      "frame_macro_ap": 0.7134,
+      "frame_macro_auc": 0.9266
+    },
+    "fit_metrics_after": {
+      "frame_macro_f1": 0.6596,
+      "frame_macro_ap": 0.7134,
+      "frame_macro_auc": 0.9266
+    }
+  },
+  "modes": {
+    "on": {
+      "frame_f1": 0.6596,
+      "frame_ap": 0.7134,
+      "frame_auc": 0.9266,
+      "phoneme_f1": 0.6276,
+      "phoneme_ap": 0.6756,
+      "phoneme_auc": 0.909,
+      "class_f1": {
+        "breathe": 0.6463,
+        "pharyngeal": 0.5555,
+        "vibrato": 0.5426,
+        "glissando": 0.6514,
+        "mix": 0.8029,
+        "falsetto": 0.759
+      },
+      "class_ap": {
+        "breathe": 0.7098,
+        "pharyngeal": 0.5865,
+        "vibrato": 0.5511,
+        "glissando": 0.7235,
+        "mix": 0.8837,
+        "falsetto": 0.8258
+      },
+      "elapsed_s": 10.9
+    }
+  },
+  "total_s": 13.2
+}

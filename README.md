@@ -6,6 +6,7 @@ maintained separately.
 
 ## Latest release
 
+- Latest version: **v1.1.0** (2026-12-31) — release assets and git snapshot `models/tech_recognition/v1.1.0/`
 - Latest manifest: https://github.com/lululu233/Vocal-Helper-Models/releases/latest/download/model-manifest.json
 - Latest release assets: `tech_recognition.onnx`, `model-manifest.json`,
   `calibration.json`, `model_meta.json`, `SHA256SUMS.txt`.
@@ -19,12 +20,13 @@ the background.
 | Version | Model card | ONNX SHA-256 |
 | --- | --- | --- |
 | v1.0.0 | [models/tech_recognition/v1.0.0/MODEL_CARD.md](models/tech_recognition/v1.0.0/MODEL_CARD.md) | `b0fcec6df117d14db2943928f7a7143135d6d54f1431e3f5f14d092057287a98` |
+| v1.1.0 | [models/tech_recognition/v1.1.0/MODEL_CARD.md](models/tech_recognition/v1.1.0/MODEL_CARD.md) | `5b6b56fd9146b05467898c92c5e4e0e95a737d2deb4bec805d4757157db5384c` |
 
 Each version directory tracks the deployed ONNX, PyTorch checkpoint (`best.pt`),
 calibration, model metadata, evaluation metrics, DSP comparison and checksums. Training
 scripts/recipe snapshots are under `training/`. Model weights are also attached to the
-GitHub Release tagged `v1.0.0` (GitHub Release "latest" is what the plugin reads;
-`model-v1.0.0` is the git artifact snapshot tag).
+GitHub Release tagged `v1.0.0` / `v1.1.0` (GitHub Release "latest" is what the plugin
+reads; `model-v1.0.0` / `model-v1.1.0` are the git artifact snapshot tags).
 
 ## License and attribution
 

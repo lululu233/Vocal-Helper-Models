@@ -8,6 +8,48 @@ The v2 pipeline (2026-12-30) supports the full GTSinger corpus (9 languages, 20 
 per-class calibration, dual frame/phoneme evaluation and a unified comparison against
 the plugin's DSP tracker.
 
+## Current release: v1.1.0 (2026-12-31)
+
+The deployed model is **v1.1.0** (`E:/project/GTSinger/models/v1.1.0/`, published to
+`lululu233/Vocal-Helper-Models` under `models/tech_recognition/v1.1.0/`, tag
+`model-v1.1.0`, Release `v1.1.0`): causal **stride-2** gated TCN, hidden 160, 7 blocks,
+dilations `1,1,2,4,8,16,32`, **595,206 params**, static **512-frame** window (2.73 s),
+`note_feat [1,512,6]`, 19 in-graph acoustic features (8 v1.0.0 + 11 pitch-modulation
+features), per-class calibration from group-balanced validation, distilled from an
+offline non-causal teacher (`teacher_model.py`, 1,822,214 params, true phoneme-boundary
+features, not deployed). Test metrics (100 songs / 1,951 items / 5.78 h, threshold 0.8):
+
+| model | frame F1 | frame AP | frame AUC | phoneme F1 | phoneme AP | phoneme AUC |
+| --- | --- | --- | --- | --- | --- | --- |
+| v1.0.0 ON | 0.6394 | 0.6892 | 0.9140 | 0.6239 | 0.6714 | 0.9035 |
+| **v1.1.0 ON** | **0.6754** | **0.7428** | **0.9278** | **0.6504** | **0.7140** | **0.9150** |
+| v1.1.0 OFF | 0.6416 | 0.6946 | 0.9058 | 0.6233 | 0.6788 | 0.8984 |
+| v1.1.0 fallback | 0.6749 | 0.7421 | 0.9275 | 0.6499 | 0.7134 | 0.9148 |
+| v1.1.0 oracle-boundary smoothed | 0.6824 | 0.7559 | 0.9323 | — | — | — |
+
+- v1.1.0 ON per-class frame F1/AP: breathe 0.631/0.678, pharyngeal 0.622/0.704,
+  vibrato 0.555/0.583, glissando 0.672/0.750, mix 0.783/0.875, falsetto 0.791/0.869
+  (all six classes ≥ 0.55 F1). vs v1.0.0: frame F1 +0.0360 / AP +0.0536; OFF frame F1
+  +0.0286 / AP +0.0459.
+- DSP comparison on the plugin frame grid: model frame F1 0.676 vs DSP 0.292
+  (+0.384); phoneme 0.647 vs DSP 0.275 (+0.372).
+- ONNX: 2,492,302 bytes, `mel [1,512,80]` + `f0_hz [1,512]` + `note_feat [1,512,6]`
+  → `probs [1,512,6]`, opset 17; PyTorch parity max 3.58e-7; single-thread ORT median
+  3.54 ms / p95 4.25 ms; in-plugin `dev_server` EMA 3.9–4.4 ms (≤4.5 ms).
+- Pipeline: ① offline teacher (non-causal bidirectional TCN, true phoneme-boundary
+  features, 24k steps, test frame F1 0.730 / AP 0.801); ② boundary-free teacher logits
+  cache (`make_teacher_cache.py --ph-mode zeros`); ③ student KD distillation
+  (`train_v2.py --kd-cache`, λ=1, T=1) initialized from v1.0.0 with EMA + extended noise
+  bank (`prepare_noise_ext.py`) + reverb/SpecAug (16k steps, val AP 0.6870); ④ stride-2
+  / window-512 warm-start fine-tune from the strided checkpoint (12k steps, val AP
+  0.7088); ⑤ 10k-step continuation (R2) adding 11 in-graph pitch-modulation/vibrato
+  features (`use_dsp_v2`) and vibrato sampling weight 1.5 (best step 8k, val AP 0.7134);
+  ⑥ group-balanced calibration on val (`calibrate_group.py --balance group`: val frames
+  equally weighted over the 5 technique groups, metadata only).
+- Full ablation/experiment log: `docs/plans/MODEL_IMPROVEMENT_V2_EXECUTION.md` in the
+  GTSinger repo; artifact hashes and per-class metrics in
+  `models/tech_recognition/v1.1.0/MODEL_CARD.md` on the public model repository.
+
 ## 1. Feature cache
 
 Raw audio and metadata live under `E:/project/GTSinger/`:
@@ -200,6 +242,9 @@ All numbers at the calibrated 0.8 threshold unless noted; AP/AUC are threshold-f
 | Phase 3b / note fallback (no phonemes) | 0.639 | 0.689 | 0.914 | 0.624 | 0.671 | 0.903 |
 | Phase 3b / score assist OFF (zeros) | 0.613 | 0.649 | 0.896 | 0.603 | 0.642 | 0.890 |
 | Phase 3 / phoneme-boundary oracle* | 0.580 | 0.599 | 0.878 | 0.586 | 0.610 | 0.878 |
+| **v1.1.0 / stride2 T512 + KD + vibrato feats (ON)** | **0.675** | **0.743** | **0.928** | **0.650** | **0.714** | **0.915** |
+| v1.1.0 / OFF | 0.642 | 0.695 | 0.906 | 0.623 | 0.679 | 0.898 |
+| v1.1.0 / fallback | 0.675 | 0.742 | 0.928 | 0.650 | 0.713 | 0.915 |
 
 \* Oracle used true GTSinger phoneme boundaries as note spans and is out-of-distribution
 relative to the score-note training features; it is not a usable upper bound.
@@ -240,7 +285,9 @@ Phase 3b ON per-class test metrics:
   would bring CPU usage below 20% at the cost of ~10 ms extra update granularity.
 ### 7.3 Unified DSP comparison (full test split, DSP grid: 1,945,925 frames / 88,276 phonemes)
 
-`compare_dsp.py` with the final Phase 3b model (score assist ON) on the plugin DSP frame grid:
+`compare_dsp.py` with the v1.0.0 Phase 3b model (score assist ON) on the plugin DSP frame grid
+(v1.1.0: model frame F1 0.676 vs DSP 0.292, phoneme 0.647 vs DSP 0.275 — see
+`models/v1.1.0/compare_dsp_test.json`):
 
 | scope | DSP macro-F1 | Model macro-F1 | delta (model − DSP) |
 | --- | --- | --- | --- |
@@ -298,6 +345,38 @@ is derived from GTSinger Chinese/English metadata (see `THIRD_PARTY_NOTICES.md`)
   transitions across many songs.
 
 Files: `common.py`, `prepare_cache.py`, `merge_caches.py`, `prepare_noise.py`,
-`build_lyric_phonemes.py`, `prepare_phon_feat.py`, `model.py`, `train.py`,
-`calibrate.py`, `evaluate.py`, `compare_dsp.py`, `export_dsp_list.py`,
-`export_onnx.py`, this README.
+`prepare_noise_ext.py`, `build_lyric_phonemes.py`, `prepare_phon_feat.py`, `model.py`,
+`train.py`, `train_v2.py`, `teacher_model.py`, `train_teacher.py`, `teacher_utils.py`,
+`make_teacher_cache.py`, `calibrate.py`, `calibrate_group.py`, `evaluate.py`,
+`eval_protocol.py`, `eval_suite.py`, `eval_teacher.py`, `compare_dsp.py`,
+`export_dsp_list.py`, `export_onnx.py`, `check_onnx.py`, `bench_ort.py`,
+`make_bench_onnx.py`, `expand_hidden_ckpt.py`, this README.
+
+### v1.1.0 notes / new commands
+
+```bash
+# extended noise bank (reverb/transient/hum/wind/babble/crackle, 240 x 8 s)
+python research/singtech/frame/prepare_noise_ext.py --out-dir E:/project/GTSinger/data/frame_cache
+
+# offline teacher (non-causal, true phoneme boundaries): 12k + 16k warm restart
+python research/singtech/frame/train_teacher.py --out-dir E:/project/GTSinger/models/teacher_v2 \
+  --steps 12000 --batch-size 32 --lr 8e-4 --hidden 256 --crop-len 768 --ram-cache \
+  --use-dsp-feats --noise-prob 0.55 --reverb-prob 0.25 --specaug-prob 0.1 \
+  --phon-aux-weight 0.3 --ema-decay 0.999 --val-every 2000
+python research/singtech/frame/eval_teacher.py --ckpt .../teacher_v2/best_step24000.pt \
+  --out-dir .../teacher_v2 --split test --refit-calibration
+python research/singtech/frame/make_teacher_cache.py --ckpt .../best_step24000.pt \
+  --out-dir E:/project/GTSinger/data/teacher_cache_noph --ph-mode zeros --ram-cache
+# student: warm-start KD -> stride2 T512 -> R2 vibrato features (see train_recipe.json)
+python research/singtech/frame/train_v2.py --out-dir .../v1.1.0 --stride 2 --crop-len 512 \
+  --use-dsp-feats --use-dsp-v2 --kd-cache .../teacher_cache_noph/teacher_logits.f16 \
+  --kd-lambda 1.0 --kd-temp 1.0 --ema-decay 0.999 --ram-cache ...
+python research/singtech/frame/calibrate_group.py --ckpt .../best.pt \
+  --out .../calibration.json --balance group
+python research/singtech/frame/eval_suite.py --ckpt .../best.pt --out-dir ... \
+  --calibration-out .../calibration.json --reuse-calibration
+PYTHONPATH=D:/tmp/onnx39 python research/singtech/frame/export_onnx.py --ckpt .../best.pt \
+  --calibration .../calibration.json --static-t 512 --out .../tech_recognition.onnx
+PYTHONPATH=D:/tmp/ort-py312 python research/singtech/frame/check_onnx.py --onnx ... \
+  --ref .../onnx_ref_inputs.npz
+```

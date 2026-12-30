@@ -1,0 +1,142 @@
+{
+  "ckpt": "E:/project/GTSinger/models/v2_phase2/ds_h160_t512_r2/best.pt",
+  "step": 8000,
+  "threshold": 0.8,
+  "calibration": {
+    "fit_split": "val",
+    "fit_note_mode": "cache",
+    "balance": "group",
+    "threshold": 0.8,
+    "classes": [
+      "breathe",
+      "pharyngeal",
+      "vibrato",
+      "glissando",
+      "mix",
+      "falsetto"
+    ],
+    "scale": [
+      0.960144,
+      0.799455,
+      1.011039,
+      1.042156,
+      0.902851,
+      0.837312
+    ],
+    "bias": [
+      0.715348,
+      1.345202,
+      0.761682,
+      2.005586,
+      1.655132,
+      0.304436
+    ],
+    "raw_threshold_prob": [
+      0.667921,
+      0.512847,
+      0.649716,
+      0.355662,
+      0.426104,
+      0.784496
+    ],
+    "raw_val_best_f1": [
+      0.696819,
+      0.611897,
+      0.569784,
+      0.647466,
+      0.823462,
+      0.719237
+    ],
+    "ckpt_step": 8000,
+    "n_fit_frames": 4710177,
+    "n_groups": 5,
+    "fit_metrics_before": {
+      "frame_macro_f1": 0.5913,
+      "frame_macro_ap": 0.7134,
+      "frame_macro_auc": 0.9266
+    },
+    "fit_metrics_after": {
+      "frame_macro_f1": 0.6596,
+      "frame_macro_ap": 0.7134,
+      "frame_macro_auc": 0.9266
+    }
+  },
+  "modes": {
+    "on": {
+      "frame_f1": 0.6754,
+      "frame_ap": 0.7428,
+      "frame_auc": 0.9278,
+      "phoneme_f1": 0.6504,
+      "phoneme_ap": 0.714,
+      "phoneme_auc": 0.915,
+      "class_f1": {
+        "breathe": 0.6307,
+        "pharyngeal": 0.6216,
+        "vibrato": 0.5548,
+        "glissando": 0.6716,
+        "mix": 0.783,
+        "falsetto": 0.7907
+      },
+      "class_ap": {
+        "breathe": 0.6779,
+        "pharyngeal": 0.7035,
+        "vibrato": 0.5825,
+        "glissando": 0.7496,
+        "mix": 0.8745,
+        "falsetto": 0.8689
+      },
+      "elapsed_s": 11.9
+    },
+    "off": {
+      "frame_f1": 0.6416,
+      "frame_ap": 0.6946,
+      "frame_auc": 0.9058,
+      "phoneme_f1": 0.6233,
+      "phoneme_ap": 0.6788,
+      "phoneme_auc": 0.8984,
+      "class_f1": {
+        "breathe": 0.611,
+        "pharyngeal": 0.6052,
+        "vibrato": 0.5451,
+        "glissando": 0.5723,
+        "mix": 0.7538,
+        "falsetto": 0.7623
+      },
+      "class_ap": {
+        "breathe": 0.6545,
+        "pharyngeal": 0.6754,
+        "vibrato": 0.5639,
+        "glissando": 0.5933,
+        "mix": 0.8415,
+        "falsetto": 0.8392
+      },
+      "elapsed_s": 7.9
+    },
+    "fallback": {
+      "frame_f1": 0.6749,
+      "frame_ap": 0.7421,
+      "frame_auc": 0.9275,
+      "phoneme_f1": 0.6499,
+      "phoneme_ap": 0.7134,
+      "phoneme_auc": 0.9148,
+      "class_f1": {
+        "breathe": 0.63,
+        "pharyngeal": 0.6208,
+        "vibrato": 0.5548,
+        "glissando": 0.6705,
+        "mix": 0.7828,
+        "falsetto": 0.7907
+      },
+      "class_ap": {
+        "breathe": 0.6769,
+        "pharyngeal": 0.7027,
+        "vibrato": 0.5823,
+        "glissando": 0.7479,
+        "mix": 0.8743,
+        "falsetto": 0.8686
+      },
+      "elapsed_s": 7.9
+    }
+  },
+  "total_s": 30.0
+}

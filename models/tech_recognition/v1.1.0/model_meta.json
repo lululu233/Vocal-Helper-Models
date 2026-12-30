@@ -1,0 +1,144 @@
+{
+  "classes": [
+    "breathe",
+    "pharyngeal",
+    "vibrato",
+    "glissando",
+    "mix",
+    "falsetto"
+  ],
+  "step": 8000,
+  "val_metrics": {
+    "breathe": {
+      "auc": 0.9566,
+      "ap": 0.7098,
+      "precision": 0.7077,
+      "recall": 0.5975,
+      "f1": 0.648,
+      "support": 279228
+    },
+    "pharyngeal": {
+      "auc": 0.948,
+      "ap": 0.5865,
+      "precision": 0.5972,
+      "recall": 0.4936,
+      "f1": 0.5405,
+      "support": 283312
+    },
+    "vibrato": {
+      "auc": 0.8964,
+      "ap": 0.5511,
+      "precision": 0.7139,
+      "recall": 0.4197,
+      "f1": 0.5286,
+      "support": 252018
+    },
+    "glissando": {
+      "auc": 0.8584,
+      "ap": 0.7235,
+      "precision": 0.9011,
+      "recall": 0.238,
+      "f1": 0.3766,
+      "support": 1272723
+    },
+    "mix": {
+      "auc": 0.933,
+      "ap": 0.8837,
+      "precision": 0.9173,
+      "recall": 0.5631,
+      "f1": 0.6978,
+      "support": 1544235
+    },
+    "falsetto": {
+      "auc": 0.9674,
+      "ap": 0.8258,
+      "precision": 0.829,
+      "recall": 0.6951,
+      "f1": 0.7562,
+      "support": 520190
+    },
+    "macro_ap": 0.7134,
+    "macro_auc": 0.9266,
+    "macro_f1": 0.5913,
+    "threshold": 0.8
+  },
+  "config": {
+    "hidden": 160,
+    "kernel_size": 5,
+    "dropout": 0.1,
+    "dilations": [
+      1,
+      1,
+      2,
+      4,
+      8,
+      16,
+      32
+    ],
+    "note_dim": 6,
+    "use_dsp_feats": true,
+    "use_dsp_v2": true,
+    "stride": 2
+  },
+  "model_params": 595206,
+  "static_t": 512,
+  "calibration": {
+    "fit_split": "val",
+    "fit_note_mode": "cache",
+    "balance": "group",
+    "threshold": 0.8,
+    "classes": [
+      "breathe",
+      "pharyngeal",
+      "vibrato",
+      "glissando",
+      "mix",
+      "falsetto"
+    ],
+    "scale": [
+      0.960144,
+      0.799455,
+      1.011039,
+      1.042156,
+      0.902851,
+      0.837312
+    ],
+    "bias": [
+      0.715348,
+      1.345202,
+      0.761682,
+      2.005586,
+      1.655132,
+      0.304436
+    ],
+    "raw_threshold_prob": [
+      0.667921,
+      0.512847,
+      0.649716,
+      0.355662,
+      0.426104,
+      0.784496
+    ],
+    "raw_val_best_f1": [
+      0.696819,
+      0.611897,
+      0.569784,
+      0.647466,
+      0.823462,
+      0.719237
+    ],
+    "ckpt_step": 8000,
+    "n_fit_frames": 4710177,
+    "n_groups": 5,
+    "fit_metrics_before": {
+      "frame_macro_f1": 0.5913,
+      "frame_macro_ap": 0.7134,
+      "frame_macro_auc": 0.9266
+    },
+    "fit_metrics_after": {
+      "frame_macro_f1": 0.6596,
+      "frame_macro_ap": 0.7134,
+      "frame_macro_auc": 0.9266
+    }
+  }
+}

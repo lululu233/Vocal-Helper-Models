@@ -47,9 +47,12 @@ class GatedTCNBlock(nn.Module):
 
 class FrameTechNet(nn.Module):
     def __init__(self, hidden: int = 128, kernel_size: int = 5, dropout: float = 0.1,
-                 dilations=DEFAULT_DILATIONS, note_dim: int = 0, use_dsp_feats: bool = False):
+                 dilations=DEFAULT_DILATIONS, note_dim: int = 0, use_dsp_feats: bool = False,
+                 use_dsp_v2: bool = False, stride: int = 1):
         super().__init__()
         self.use_dsp_feats = bool(use_dsp_feats)
+        self.use_dsp_v2 = bool(use_dsp_v2)
+        self.stride = int(stride)
         self.config = {
             'hidden': hidden,
             'kernel_size': kernel_size,
@@ -57,14 +60,22 @@ class FrameTechNet(nn.Module):
             'dilations': list(dilations),
             'note_dim': int(note_dim),
             'use_dsp_feats': self.use_dsp_feats,
+            'use_dsp_v2': self.use_dsp_v2,
+            'stride': self.stride,
         }
         self.note_dim = int(note_dim)
-        extra = 8 if self.use_dsp_feats else 0
+        extra = (8 if self.use_dsp_feats else 0) + (11 if self.use_dsp_v2 else 0)
         self.register_buffer('mel_mean', torch.zeros(N_MELS))
         self.register_buffer('mel_std', torch.ones(N_MELS))
         self.register_buffer('avg_w12', torch.full((1, 1, 12), 1.0 / 12.0), persistent=False)
+        self.register_buffer('avg_w32', torch.full((1, 1, 32), 1.0 / 32.0), persistent=False)
         self.register_buffer('spec_axis', torch.linspace(-1.0, 1.0, N_MELS), persistent=False)
         self.in_proj = nn.Linear(N_MELS + 2 + extra + self.note_dim, hidden)
+        if self.stride > 1:
+            self.ds_pad = kernel_size - 1
+            self.ds_dw = nn.Conv1d(hidden, hidden, kernel_size, stride=self.stride,
+                                   groups=hidden)
+            self.ds_proj = nn.Conv1d(hidden, hidden, 1)
         self.blocks = nn.ModuleList(
             [GatedTCNBlock(hidden, kernel_size, int(d), dropout) for d in dilations]
         )
@@ -116,12 +127,49 @@ class FrameTechNet(nn.Module):
                     (*mel.shape[:2], self.note_dim), dtype=mel.dtype, device=mel.device
                 )
             parts.append(note_feat)
+        if self.use_dsp_v2:
+            s0 = semis * voiced
+            d2 = s0 - self._shift(s0, 2)
+            d32 = (s0 - self._shift(s0, 32)) * 0.5
+            d64 = (s0 - self._shift(s0, 64)) * 0.5
+            m1_32 = self._causal_avg(s0, self.avg_w32)
+            m2_32 = self._causal_avg(s0 * s0, self.avg_w32)
+            std32 = torch.sqrt((m2_32 - m1_32 * m1_32).clamp(min=0.0) + 1e-8)
+            det = s0 - m1_32
+            m2det = self._causal_avg(det * det, self.avg_w32)
+            var32 = m2det + 1e-6
+            det_std = torch.sqrt(m2det.clamp(min=0.0) + 1e-8)
+            det_abs = self._causal_avg(det.abs(), self.avg_w32)
+            corr28 = self._causal_avg(det * self._shift(det, 28), self.avg_w32) / var32
+            corr34 = self._causal_avg(det * self._shift(det, 34), self.avg_w32) / var32
+            corr40 = self._causal_avg(det * self._shift(det, 40), self.avg_w32) / var32
+            low = x[:, :, :20].mean(dim=-1)
+            mid = x[:, :, 20:50].mean(dim=-1)
+            high = x[:, :, 50:].mean(dim=-1)
+            bright = high - low
+            midrel = mid - 0.5 * (low + high)
+            extra2 = torch.stack(
+                [d2, d32, d64, std32, det_std, det_abs,
+                 corr28, corr34, corr40, bright, midrel], dim=-1)
+            parts.append(extra2)
         feats = torch.cat(parts, dim=-1)
         h = F.silu(self.in_proj(feats))
         h = self.drop(h)
+        T = h.shape[1]
+        if self.stride > 1:
+            ht = h.transpose(1, 2)
+            if self.ds_pad > 0:
+                ht = F.pad(ht, (self.ds_pad, 0))
+            ht = self.ds_dw(ht)
+            ht = F.silu(self.ds_proj(ht))
+            h = ht.transpose(1, 2)
+            h = self.drop(h)
         for blk in self.blocks:
             h = blk(h)
-        return self.head(self.drop(self.out_norm(h)))
+        h = self.drop(self.out_norm(h))
+        if self.stride > 1:
+            h = h.repeat_interleave(self.stride, dim=1)[:, :T]
+        return self.head(h)
 
 
 class FrameTechExport(nn.Module):

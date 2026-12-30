@@ -1,0 +1,37 @@
+{
+  "onnx": "E:/project/GTSinger/models/v1.1.0/tech_recognition.onnx",
+  "onnx_size": 2492302,
+  "inputs": {
+    "mel": [
+      1,
+      512,
+      80
+    ],
+    "f0_hz": [
+      1,
+      512
+    ],
+    "note_feat": [
+      1,
+      512,
+      6
+    ]
+  },
+  "outputs": {
+    "probs": [
+      1,
+      512,
+      6
+    ]
+  },
+  "parity_max_abs_diff": 3.5762786865234375e-07,
+  "parity_mean_abs_diff": 6.647072581245084e-08,
+  "parity_pass_1e-5": true,
+  "ort_version": "1.32.0",
+  "median_ms": 3.544,
+  "mean_ms": 3.643,
+  "p95_ms": 4.253,
+  "p99_ms": 5.089,
+  "min_ms": 3.3,
+  "iters": 120
+}
