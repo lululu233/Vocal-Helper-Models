@@ -1,5 +1,33 @@
 # Changelog
 
+## v1.2.0 (2026-12-31)
+
+- Third public model release: `tech_recognition.onnx` (2,662,007 bytes,
+  SHA-256 `a7aa915b...3d61`), 628,188 params, static 512-frame window,
+  `note_feat [1,512,6]`, calibrated threshold 0.8. Adds two changes on top of the
+  v1.1.0 stride-2 gated TCN backbone:
+  - **Lookahead head (Plan A)**: mean of the next 24 strided hidden states (~48 mel
+    frames) mixed into the output head; the ONNX wrapper shifts logits right by 48
+    frames. The last output frame now corresponds to **48 frames (~256 ms) earlier**
+    (v1.1.0 lag ≤ 1 frame). Input/output shapes and plugin contract unchanged.
+  - **In-graph predicted phoneme-boundary branch (Plan B)**: tiny causal+lookahead
+    `BoundaryNet` (hidden 32, 3 blocks, stride 4 centered, lookahead 24, 16,470
+    params) predicts 6 boundary features from shared mel/f0/note features; supervised
+    from true `cache.ph` runs and mixed 50% true / 50% predicted during technique
+    fine-tuning.
+- Test metrics (100 songs / 1,951 items / 5.78 h): score assist ON frame macro-F1
+  **0.7075** / AP **0.7785** / AUC **0.9422**, phoneme F1 **0.6888** / AP 0.7576;
+  OFF 0.6678 / 0.7295 / 0.9195; fallback 0.7063 / 0.7775 / 0.9418; all 6 classes
+  frame F1 > 0.64 (vibrato 0.6104). vs v1.1.0 ON: frame F1 +0.0321 / AP +0.0357.
+- Runtime: single-thread ORT median 3.90 ms / mean 3.99 ms / p95 4.49 ms; in-plugin
+  `dev_server` EMA 4.11–4.85 ms (30 samples, mean 4.33 ms, 0/30 > 5 ms), ~20–22.7%
+  single core. PyTorch parity 4.17e-7. Compatible with plugin 0.1.1+ (no plugin code
+  change). v1.0.0/v1.1.0 Releases, tags and directories untouched.
+- Versioned git artifacts under `models/tech_recognition/v1.2.0/` and updated training
+  snapshot under `training/` (new `boundary_model.py`, `make_boundary_targets.py`,
+  `train_boundary.py`, `train_tech_boundary.py`, updated `model.py`, `train_v2.py`,
+  `evaluate.py`, `eval_*.py`, `calibrate_group.py`, `export_onnx.py`, `train_recipe.json`).
+
 ## v1.1.0 (2026-12-31)
 
 - Second public model release: `tech_recognition.onnx` (2,492,302 bytes,

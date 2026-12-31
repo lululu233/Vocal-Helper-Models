@@ -1,0 +1,31 @@
+{
+  "schema": 1,
+  "name": "tech_recognition",
+  "version": "1.2.0",
+  "file": "tech_recognition.onnx",
+  "size": 2662007,
+  "sha256": "a7aa915bb86b4e610fd069262acf3a68d65016b944d48e0e9158051b7f473d61",
+  "minPluginVersion": "0.1.1",
+  "notes": "GTSinger full-data frame-level technique model (v1.2.0: 628,188 params, causal stride-2 gated TCN + lookahead head L=48 frames (~256 ms output delay), static 512-frame window / 2.73 s context, note_feat 6-dim, in-graph predicted phoneme-boundary branch, offline-teacher KD + group-balanced calibration, threshold 0.8, test frame macro-F1 0.708 / AP 0.779). The last output frame reports the prediction for 48 frames (~256 ms) earlier; input/output shapes and the plugin contract are unchanged. Model assets are derived from GTSinger (CC BY-NC-SA 4.0); see model repository README/NOTICE.",
+  "contract": {
+    "inputNames": [
+      "mel",
+      "f0_hz",
+      "note_feat"
+    ],
+    "outputName": "probs",
+    "classes": [
+      "breathe",
+      "pharyngeal",
+      "vibrato",
+      "glissando",
+      "mix",
+      "falsetto"
+    ],
+    "windowFrames": 512,
+    "noteDim": 6,
+    "threshold": 0.8
+  },
+  "modelParams": 628188,
+  "releasedAt": "2026-12-31"
+}

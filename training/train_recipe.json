@@ -28,7 +28,14 @@
       "name": "phase1_cn_arch_full",
       "steps": 30000,
       "hidden": 128,
-      "dilations": [1, 1, 2, 4, 8, 16],
+      "dilations": [
+        1,
+        1,
+        2,
+        4,
+        8,
+        16
+      ],
       "crop_len": 188,
       "aug": "strong",
       "noise_prob": 0.65
@@ -37,7 +44,15 @@
       "name": "phase2_big",
       "steps": 25000,
       "hidden": 160,
-      "dilations": [1, 1, 2, 4, 8, 16, 32],
+      "dilations": [
+        1,
+        1,
+        2,
+        4,
+        8,
+        16,
+        32
+      ],
       "use_dsp_feats": true,
       "crop_len": 282,
       "aug": "strong",
@@ -47,7 +62,15 @@
       "name": "phase3_score",
       "steps": 18000,
       "hidden": 160,
-      "dilations": [1, 1, 2, 4, 8, 16, 32],
+      "dilations": [
+        1,
+        1,
+        2,
+        4,
+        8,
+        16,
+        32
+      ],
       "use_dsp_feats": true,
       "note_dim": 3,
       "note_dropout": 0.3,
@@ -55,13 +78,21 @@
       "aug": "strong",
       "noise_prob": 0.65,
       "init": "phase2_big/best.pt",
-      "lr": 8e-4
+      "lr": 0.0008
     },
     {
       "name": "phase3b_phoneme",
       "steps": 12000,
       "hidden": 160,
-      "dilations": [1, 1, 2, 4, 8, 16, 32],
+      "dilations": [
+        1,
+        1,
+        2,
+        4,
+        8,
+        16,
+        32
+      ],
       "use_dsp_feats": true,
       "note_dim": 6,
       "note_dropout": 0.3,
@@ -70,7 +101,7 @@
       "aug": "strong",
       "noise_prob": 0.65,
       "init": "phase3_score/best.pt",
-      "lr": 6e-4,
+      "lr": 0.0006,
       "seed": 42,
       "best_pt_sha256": "db148912b2176e9f0fd73ea6b59a44ef2956fc59240f1b543f4b2ed8912cb6ef"
     }
@@ -82,28 +113,73 @@
       "seed": 2027,
       "clips": 240,
       "seconds": 8.0,
-      "kinds": ["reverb_ambient", "transient_impulsive", "harmonic_hum", "wind_breath", "babble_syllabic", "colored_crackle"],
-      "files": ["noise_mel_ext.f16", "noise_index_ext.json"]
+      "kinds": [
+        "reverb_ambient",
+        "transient_impulsive",
+        "harmonic_hum",
+        "wind_breath",
+        "babble_syllabic",
+        "colored_crackle"
+      ],
+      "files": [
+        "noise_mel_ext.f16",
+        "noise_index_ext.json"
+      ]
     },
     "teacher": {
       "architecture": "offline non-causal bidirectional gated TCN (teacher_model.py)",
       "params": 1822214,
       "hidden": 256,
       "blocks": 9,
-      "dilations": [1, 1, 2, 4, 8, 16, 32, 64, 128],
+      "dilations": [
+        1,
+        1,
+        2,
+        4,
+        8,
+        16,
+        32,
+        64,
+        128
+      ],
       "crop_len": 768,
       "batch_size": 32,
       "inputs": "mel 80 + f0 (semis, voiced) + true phoneme-boundary features 5 (progress, remaining, in_phoneme, edge_distance, log_duration) + note_feat 3 (dropout 0.2) + 8 dsp features",
       "loss": "frame BCE(pos_weight auto) + 0.3 * phoneme-pooled BCE (true phoneme index)",
       "aug": "strong; noise_prob 0.55 (extended bank), reverb_prob 0.25, specaug_prob 0.1",
       "stages": [
-        {"name": "teacher_stage1", "steps": 12000, "lr": 8e-4, "seed": 42, "elapsed_s": 838, "val_frame_ap": 0.7120, "val_frame_auc": 0.9395},
-        {"name": "teacher_stage2", "init": "teacher_stage1", "steps": 16000, "lr": 6e-4, "seed": 43, "elapsed_s": 1120, "val_frame_ap": 0.7648, "val_frame_auc": 0.9539}
+        {
+          "name": "teacher_stage1",
+          "steps": 12000,
+          "lr": 0.0008,
+          "seed": 42,
+          "elapsed_s": 838,
+          "val_frame_ap": 0.712,
+          "val_frame_auc": 0.9395
+        },
+        {
+          "name": "teacher_stage2",
+          "init": "teacher_stage1",
+          "steps": 16000,
+          "lr": 0.0006,
+          "seed": 43,
+          "elapsed_s": 1120,
+          "val_frame_ap": 0.7648,
+          "val_frame_auc": 0.9539
+        }
       ],
       "best_ckpt": "E:/project/GTSinger/models/teacher_v2/best_step24000.pt",
       "best_ckpt_sha256": "bcf16b7f5c253d9e9cc61e6b24b1efa2bd89dc47c9918ad9a585fcee939b76c7",
-      "test_frame": {"f1": 0.7300, "ap": 0.8014, "auc": 0.9568},
-      "test_phoneme": {"f1": 0.7207, "ap": 0.7946, "auc": 0.9530},
+      "test_frame": {
+        "f1": 0.73,
+        "ap": 0.8014,
+        "auc": 0.9568
+      },
+      "test_phoneme": {
+        "f1": 0.7207,
+        "ap": 0.7946,
+        "auc": 0.953
+      },
       "diagnostic_no_ph_ablation_val_frame_ap": 0.7146
     },
     "teacher_caches": {
@@ -111,13 +187,19 @@
         "path": "E:/project/GTSinger/data/teacher_cache/teacher_logits.f16",
         "phoneme_pooled": "E:/project/GTSinger/data/teacher_cache/teacher_logits_phpool.f16",
         "sha256": "0333d94ecc79e05a6c12e5b1f1bdf7dd62d32caa55143282d34d61aa4b162c3e",
-        "shape": [54700216, 6],
+        "shape": [
+          54700216,
+          6
+        ],
         "dtype": "float16 logits"
       },
       "boundary_free": {
         "path": "E:/project/GTSinger/data/teacher_cache_noph/teacher_logits.f16",
         "sha256": "1e300d8595183e252480918bd5d060cefa07fd772d6cc6375cfe2542cf64bf14",
-        "shape": [54700216, 6],
+        "shape": [
+          54700216,
+          6
+        ],
         "dtype": "float16 logits",
         "note": "teacher ph features zeroed; val frame AP 0.7146; used for KD"
       }
@@ -127,44 +209,142 @@
         "name": "p1_aug_ema",
         "role": "phase1 ablation A (EMA + extended aug + reverb/SpecAug + 16k)",
         "init": "v1.0.0 phase3b best.pt",
-        "steps": 16000, "batch_size": 64, "lr": 6e-4, "seed": 42, "elapsed_s": 561,
-        "hidden": 160, "dilations": [1, 1, 2, 4, 8, 16, 32], "use_dsp_feats": true, "note_dim": 6,
-        "crop_len": 282, "aug": "strong", "noise_prob": 0.65, "note_dropout": 0.3,
-        "phon_fallback_dropout": 0.15, "reverb_prob": 0.35, "specaug_prob": 0.15,
-        "ema_decay": 0.999, "val_frame_ap": 0.6798,
-        "test_on": {"f1": 0.6526, "ap": 0.7089, "auc": 0.9201}
+        "steps": 16000,
+        "batch_size": 64,
+        "lr": 0.0006,
+        "seed": 42,
+        "elapsed_s": 561,
+        "hidden": 160,
+        "dilations": [
+          1,
+          1,
+          2,
+          4,
+          8,
+          16,
+          32
+        ],
+        "use_dsp_feats": true,
+        "note_dim": 6,
+        "crop_len": 282,
+        "aug": "strong",
+        "noise_prob": 0.65,
+        "note_dropout": 0.3,
+        "phon_fallback_dropout": 0.15,
+        "reverb_prob": 0.35,
+        "specaug_prob": 0.15,
+        "ema_decay": 0.999,
+        "val_frame_ap": 0.6798,
+        "test_on": {
+          "f1": 0.6526,
+          "ap": 0.7089,
+          "auc": 0.9201
+        }
       },
       {
         "name": "student_kd_full",
         "role": "KD from boundary-free teacher (lambda 1, T 1)",
         "init": "v1.0.0 phase3b best.pt",
-        "steps": 16000, "batch_size": 64, "lr": 6e-4, "seed": 42, "elapsed_s": 577,
-        "hidden": 160, "dilations": [1, 1, 2, 4, 8, 16, 32], "use_dsp_feats": true, "note_dim": 6,
-        "crop_len": 282, "kd_lambda": 1.0, "kd_temp": 1.0,
+        "steps": 16000,
+        "batch_size": 64,
+        "lr": 0.0006,
+        "seed": 42,
+        "elapsed_s": 577,
+        "hidden": 160,
+        "dilations": [
+          1,
+          1,
+          2,
+          4,
+          8,
+          16,
+          32
+        ],
+        "use_dsp_feats": true,
+        "note_dim": 6,
+        "crop_len": 282,
+        "kd_lambda": 1.0,
+        "kd_temp": 1.0,
         "kd_cache": "E:/project/GTSinger/data/teacher_cache_noph/teacher_logits.f16",
-        "ema_decay": 0.999, "val_frame_ap": 0.6870,
-        "test_on": {"f1": 0.6505, "ap": 0.7095, "auc": 0.9198}
+        "ema_decay": 0.999,
+        "val_frame_ap": 0.687,
+        "test_on": {
+          "f1": 0.6505,
+          "ap": 0.7095,
+          "auc": 0.9198
+        }
       },
       {
         "name": "ds_h160_t512",
         "role": "stride-2 / window-512 warm-start fine-tune",
         "init": "stride-2 identity-expanded student_kd_full (init_strided.pt, sha256 74dcead35c80c392a0561605887d1b6d3065f5f3d6a3228c541b8f8a2643e154)",
-        "steps": 12000, "batch_size": 64, "lr": 4e-4, "seed": 42, "elapsed_s": 478,
-        "hidden": 160, "dilations": [1, 1, 2, 4, 8, 16, 32], "use_dsp_feats": true, "note_dim": 6,
-        "stride": 2, "crop_len": 512, "kd_lambda": 1.0, "kd_temp": 1.0,
-        "ema_decay": 0.999, "val_frame_ap": 0.7088,
-        "test_on": {"f1": 0.6687, "ap": 0.7360, "auc": 0.9260}
+        "steps": 12000,
+        "batch_size": 64,
+        "lr": 0.0004,
+        "seed": 42,
+        "elapsed_s": 478,
+        "hidden": 160,
+        "dilations": [
+          1,
+          1,
+          2,
+          4,
+          8,
+          16,
+          32
+        ],
+        "use_dsp_feats": true,
+        "note_dim": 6,
+        "stride": 2,
+        "crop_len": 512,
+        "kd_lambda": 1.0,
+        "kd_temp": 1.0,
+        "ema_decay": 0.999,
+        "val_frame_ap": 0.7088,
+        "test_on": {
+          "f1": 0.6687,
+          "ap": 0.736,
+          "auc": 0.926
+        }
       },
       {
         "name": "ds_h160_t512_r2",
         "role": "R2 continuation: 11 dsp_v2 pitch-modulation features + vibrato sampling weight 1.5",
         "init": "ds_h160_t512/best.pt",
-        "steps": 10000, "best_step": 8000, "batch_size": 64, "lr": 3e-4, "seed": 44, "elapsed_s": 409,
-        "hidden": 160, "dilations": [1, 1, 2, 4, 8, 16, 32], "use_dsp_feats": true,
-        "use_dsp_v2": true, "note_dim": 6, "stride": 2, "crop_len": 512,
-        "class_sampling_weights": [1.0, 1.0, 1.5, 1.0, 1.0, 1.0],
-        "kd_lambda": 1.0, "kd_temp": 1.0, "ema_decay": 0.999,
-        "params": 595206, "val_frame_ap": 0.7134
+        "steps": 10000,
+        "best_step": 8000,
+        "batch_size": 64,
+        "lr": 0.0003,
+        "seed": 44,
+        "elapsed_s": 409,
+        "hidden": 160,
+        "dilations": [
+          1,
+          1,
+          2,
+          4,
+          8,
+          16,
+          32
+        ],
+        "use_dsp_feats": true,
+        "use_dsp_v2": true,
+        "note_dim": 6,
+        "stride": 2,
+        "crop_len": 512,
+        "class_sampling_weights": [
+          1.0,
+          1.0,
+          1.5,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "kd_lambda": 1.0,
+        "kd_temp": 1.0,
+        "ema_decay": 0.999,
+        "params": 595206,
+        "val_frame_ap": 0.7134
       }
     ],
     "calibration": {
@@ -172,21 +352,248 @@
       "fit_split": "val",
       "weights": "val frames equally weighted over the 5 GTSinger technique groups",
       "threshold": 0.8,
-      "scale": [0.960144, 0.799455, 1.011039, 1.042156, 0.902851, 0.837312],
-      "bias": [0.715348, 1.345202, 0.761682, 2.005586, 1.655132, 0.304436]
+      "scale": [
+        0.960144,
+        0.799455,
+        1.011039,
+        1.042156,
+        0.902851,
+        0.837312
+      ],
+      "bias": [
+        0.715348,
+        1.345202,
+        0.761682,
+        2.005586,
+        1.655132,
+        0.304436
+      ]
     },
     "final": {
       "model_dir": "E:/project/GTSinger/models/v1.1.0/",
       "onnx_sha256": "5b6b56fd9146b05467898c92c5e4e0e95a737d2deb4bec805d4757157db5384c",
       "best_pt_sha256": "39ff9af3b9e143dde2ec202197f77c7de345a210ad14acdf55e9bfc2fc3af275",
       "static_t": 512,
-      "test_on": {"frame_f1": 0.6754, "frame_ap": 0.7428, "frame_auc": 0.9278, "phoneme_f1": 0.6504, "phoneme_ap": 0.7140, "phoneme_auc": 0.9150},
-      "test_off": {"frame_f1": 0.6416, "frame_ap": 0.6946, "frame_auc": 0.9058, "phoneme_f1": 0.6233, "phoneme_ap": 0.6788, "phoneme_auc": 0.8984},
-      "test_fallback": {"frame_f1": 0.6749, "frame_ap": 0.7421, "frame_auc": 0.9275, "phoneme_f1": 0.6499, "phoneme_ap": 0.7134, "phoneme_auc": 0.9148},
-      "test_per_class_f1": {"breathe": 0.6307, "pharyngeal": 0.6216, "vibrato": 0.5548, "glissando": 0.6716, "mix": 0.7830, "falsetto": 0.7907},
+      "test_on": {
+        "frame_f1": 0.6754,
+        "frame_ap": 0.7428,
+        "frame_auc": 0.9278,
+        "phoneme_f1": 0.6504,
+        "phoneme_ap": 0.714,
+        "phoneme_auc": 0.915
+      },
+      "test_off": {
+        "frame_f1": 0.6416,
+        "frame_ap": 0.6946,
+        "frame_auc": 0.9058,
+        "phoneme_f1": 0.6233,
+        "phoneme_ap": 0.6788,
+        "phoneme_auc": 0.8984
+      },
+      "test_fallback": {
+        "frame_f1": 0.6749,
+        "frame_ap": 0.7421,
+        "frame_auc": 0.9275,
+        "phoneme_f1": 0.6499,
+        "phoneme_ap": 0.7134,
+        "phoneme_auc": 0.9148
+      },
+      "test_per_class_f1": {
+        "breathe": 0.6307,
+        "pharyngeal": 0.6216,
+        "vibrato": 0.5548,
+        "glissando": 0.6716,
+        "mix": 0.783,
+        "falsetto": 0.7907
+      },
       "onnx_parity_max_abs_diff": 3.5762786865234375e-07,
-      "ort_single_thread": {"median_ms": 3.544, "p95_ms": 4.253},
-      "in_plugin_dev_server_ema_ms": [3.895, 4.363]
+      "ort_single_thread": {
+        "median_ms": 3.544,
+        "p95_ms": 4.253
+      },
+      "in_plugin_dev_server_ema_ms": [
+        3.895,
+        4.363
+      ]
+    }
+  },
+  "v1_2_0": {
+    "release": "v1.2.0 (2026-12-31); model-v1.2.0 git snapshot tag; adds lookahead head (Plan A) and in-graph predicted phoneme-boundary branch (Plan B)",
+    "contract": "mel [1,512,80] + f0_hz [1,512] + note_feat [1,512,6] -> probs [1,512,6]; static T=512; output last frame corresponds to 48 frames (~256 ms) earlier (wrapper shifts logits right by L=48; first 48 outputs are z[0] placeholders); calibrated threshold 0.8",
+    "plan_a_lookahead": {
+      "implementation": "model.py FrameTechNet lookahead/lookahead_rank/lookahead_ds; _future_avg prefix-sum (CumSum) mean of future L frames/states with edge clamp; bottleneck residual cat([h,fut])->Linear(2C->32)->SiLU->Linear(32->C) on la_out zero-init; FrameTechExport shifts logits right by L. train_v2.py --lookahead/--lookahead-rank/--lookahead-ds; evaluate.py collect_logits/collect_probs replicate each item last frame L frames for tail fairness.",
+      "scan_4k_steps": {
+        "config": "warm start v1.1.0 best.pt; stride2 crop512 hidden160 dilations 1,1,2,4,8,16,32 use_dsp_feats/use_dsp_v2 note_dim6 EMA0.999 strong aug noise0.65 reverb0.35 specaug0.15 note_dropout0.3 phon_fallback0.15 class_weights 1,1,1.5,1,1,1 KD noph lambda1 T1 lr3e-4 cosine total16000 batch64 seed42",
+        "elapsed_s_per_run": "184-188",
+        "val_macro_ap": {
+          "L24": 0.7245,
+          "L48": 0.7318,
+          "L96": 0.7398,
+          "v1.1.0_L0": 0.7134
+        }
+      },
+      "full_run": {
+        "name": "la48_full12k",
+        "steps": 12000,
+        "total_steps": 16000,
+        "lr": 0.0003,
+        "seed": 42,
+        "elapsed_s": 543,
+        "val_macro_ap_best": 0.7378,
+        "best_step": 12000,
+        "test_on": {
+          "frame_f1": 0.6987,
+          "frame_ap": 0.7698,
+          "frame_auc": 0.9394,
+          "phoneme_f1": 0.6796,
+          "phoneme_ap": 0.7483,
+          "phoneme_auc": 0.9312
+        },
+        "test_off": {
+          "frame_f1": 0.6631,
+          "frame_ap": 0.7196,
+          "frame_auc": 0.9172,
+          "phoneme_f1": 0.6482,
+          "phoneme_ap": 0.7053,
+          "phoneme_auc": 0.9119
+        },
+        "test_fallback": {
+          "frame_f1": 0.6981,
+          "frame_ap": 0.769,
+          "frame_auc": 0.9391,
+          "phoneme_f1": 0.6792,
+          "phoneme_ap": 0.7475,
+          "phoneme_auc": 0.9309
+        },
+        "onnx": "2,562,885 B; parity 4.17e-7; ORT median 3.744 ms / p95 4.362 ms (cumsum variant)",
+        "dev_server_ema_ms": "3.983-4.445 (30 samples, mean 4.166)"
+      }
+    },
+    "plan_b_boundary": {
+      "targets_script": "make_boundary_targets.py -> E:/project/GTSinger/data/frame_cache/boundary_targets.f16 [total_frames,6] float16",
+      "target_names": [
+        "is_boundary",
+        "progress",
+        "remaining",
+        "in_phoneme",
+        "edge_distance",
+        "log_duration"
+      ],
+      "target_rates": {
+        "train_boundary_rate": 0.02339,
+        "in_phoneme_rate": 0.99973
+      },
+      "boundary_model": "boundary_model.py BoundaryNet + FrameTechBoundaryNet; train_boundary.py; train_tech_boundary.py",
+      "variants": [
+        {
+          "name": "b1_h80_s4_3b",
+          "config": "h80 dil(1,2,4) stride4 causal no lookahead",
+          "val_boundary_ap": 0.15912,
+          "val_boundary_f1": 0.28601,
+          "val_progress_mae": 0.15161,
+          "notes": "weak baseline, rejected"
+        },
+        {
+          "name": "b1_v2_h80_s2_la24",
+          "config": "h80 dil(1,2,4) stride2 lookahead24 frame-rate",
+          "val_boundary_ap": 0.58576,
+          "val_boundary_f1": 0.6077,
+          "val_progress_mae": 0.12566,
+          "notes": "mainline B2 head"
+        },
+        {
+          "name": "b1_c_h64_s4_la24",
+          "config": "h64 dil(1,2,4) stride4 center_pad lookahead24 frame-rate",
+          "val_boundary_ap": 0.51279,
+          "val_boundary_f1": 0.54488,
+          "val_progress_mae": 0.131,
+          "notes": "used in B2-final tech fine-tune"
+        },
+        {
+          "name": "b1_tiny_h32_s4c_la24",
+          "config": "h32 dil(1,2,4) stride4 center_pad lookahead24 rank16 frame-rate",
+          "val_boundary_ap": 0.29889,
+          "val_boundary_f1": 0.40857,
+          "val_progress_mae": 0.13822,
+          "notes": "release boundary head (latency-optimized)"
+        },
+        {
+          "name": "b1_tiny_h32_s4c_failed_variants",
+          "notes": "stride4 lookahead_ds/h40 la_ds collapse boundary AP ~0.186-0.190; not used"
+        }
+      ]
+    },
+    "plan_b_student": {
+      "comparison_groups": {
+        "oracle_true_boundary": {
+          "name": "b2_oracle",
+          "config": "mix_prob 1.0 (100% true boundary features), aux 0, eval boundary-mode true, warm start Plan A best, 12k/16k, seed42",
+          "val_macro_ap": 0.7419,
+          "test_on_frame_f1": 0.7023,
+          "test_on_frame_ap": 0.7746,
+          "test_on_phoneme_f1": 0.6845,
+          "notes": "upper-bound diagnostic, not deployable"
+        },
+        "predicted_mix_h80s2": "b2_pred_mix val 0.7455; test ON 0.7032/0.7771, OFF 0.6660/0.7281, fb 0.7026/0.7763; ONNX 2,971,940 B; ORT 4.691/5.606; dev EMA up to 5.06 ms -> rejected (latency)",
+        "predicted_mix_h64s2": "b2_fast_mix val 0.7446; test ON 0.7057/0.7763; ORT 4.332/5.022; dev EMA max 4.968 -> rejected for margin",
+        "predicted_mix_h64s4c": "b2_final_mix val 0.7458; test ON 0.7075/0.7785/0.9422 phonF1 0.6887; OFF 0.6696/0.7298; fb 0.7064/0.7776; dev EMA max 5.08 (1/30>5) -> rejected for margin",
+        "release_combo_h32": {
+          "name": "b2_h32_mix",
+          "config": "Plan B technique backbone from b2_final_mix best.pt + standalone b1_tiny_h32_s4c_la24 boundary head (zero-shot val-selected, no test tuning)",
+          "val_macro_ap": 0.7459,
+          "test_on": {
+            "frame_f1": 0.7075,
+            "frame_ap": 0.7785,
+            "frame_auc": 0.9422,
+            "phoneme_f1": 0.6888,
+            "phoneme_ap": 0.7576,
+            "phoneme_auc": 0.9346
+          },
+          "test_off": {
+            "frame_f1": 0.6678,
+            "frame_ap": 0.7295,
+            "frame_auc": 0.9195,
+            "phoneme_f1": 0.6548,
+            "phoneme_ap": 0.7143,
+            "phoneme_auc": 0.914
+          },
+          "test_fallback": {
+            "frame_f1": 0.7063,
+            "frame_ap": 0.7775,
+            "frame_auc": 0.9418,
+            "phoneme_f1": 0.6879,
+            "phoneme_ap": 0.7566,
+            "phoneme_auc": 0.9342
+          },
+          "params": 628188,
+          "onnx_bytes": 2662007,
+          "onnx_sha256": "a7aa915bb86b4e610fd069262acf3a68d65016b944d48e0e9158051b7f473d61",
+          "parity_max_abs_diff": 4.172325134277344e-07,
+          "ort_median_ms": 3.898,
+          "ort_mean_ms": 3.99,
+          "ort_p95_ms": 4.485,
+          "dev_server_ema_ms": "4.105-4.846 (mean 4.333, 30 samples, 0/30 > 5 ms)",
+          "single_core_pct": "~19-22.7"
+        }
+      },
+      "training_b2_final": {
+        "script": "train_tech_boundary.py",
+        "steps": 12000,
+        "total_steps": 16000,
+        "lr": 0.0003,
+        "seed": 42,
+        "elapsed_s": 427,
+        "boundary_mix_prob": 0.5,
+        "boundary_aux_weight": 0.3,
+        "boundary_lr_scale": 0.5,
+        "lookahead": 48,
+        "lookahead_ds": true,
+        "kd": "teacher_cache_noph lambda1 T1",
+        "val_macro_ap": 0.7458
+      },
+      "calibration": "calibrate_group.py --balance group --boundary-mode pred on val",
+      "export": "export_onnx.py --static-t 512 --calibration calibration.json -> single ONNX (boundary branch in-graph)",
+      "verification": "check_onnx.py parity 4.17e-7<=1e-5; bench/check ORT median 3.898 ms / mean 3.990 / p95 4.485 ms; dev_server EMA 4.105-4.846 ms"
     }
   }
 }

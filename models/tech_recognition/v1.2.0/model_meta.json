@@ -1,0 +1,174 @@
+{
+  "classes": [
+    "breathe",
+    "pharyngeal",
+    "vibrato",
+    "glissando",
+    "mix",
+    "falsetto"
+  ],
+  "step": 6000,
+  "val_metrics": {
+    "breathe": {
+      "auc": 0.9594,
+      "ap": 0.7283,
+      "precision": 0.7245,
+      "recall": 0.6139,
+      "f1": 0.6646,
+      "support": 279228
+    },
+    "pharyngeal": {
+      "auc": 0.954,
+      "ap": 0.6081,
+      "precision": 0.615,
+      "recall": 0.4999,
+      "f1": 0.5515,
+      "support": 283312
+    },
+    "vibrato": {
+      "auc": 0.9106,
+      "ap": 0.592,
+      "precision": 0.7235,
+      "recall": 0.4543,
+      "f1": 0.5582,
+      "support": 252018
+    },
+    "glissando": {
+      "auc": 0.9052,
+      "ap": 0.8095,
+      "precision": 0.9222,
+      "recall": 0.3852,
+      "f1": 0.5434,
+      "support": 1272723
+    },
+    "mix": {
+      "auc": 0.9395,
+      "ap": 0.8938,
+      "precision": 0.9131,
+      "recall": 0.6087,
+      "f1": 0.7304,
+      "support": 1544235
+    },
+    "falsetto": {
+      "auc": 0.9713,
+      "ap": 0.8431,
+      "precision": 0.8321,
+      "recall": 0.7234,
+      "f1": 0.7739,
+      "support": 520190
+    },
+    "macro_ap": 0.7458,
+    "macro_auc": 0.94,
+    "macro_f1": 0.637,
+    "threshold": 0.8
+  },
+  "config": {
+    "arch": "tech_boundary",
+    "boundary": {
+      "arch": "boundary",
+      "hidden": 32,
+      "kernel_size": 5,
+      "dropout": 0.1,
+      "dilations": [
+        1,
+        2,
+        4
+      ],
+      "note_dim": 6,
+      "use_dsp_feats": true,
+      "stride": 4,
+      "lookahead": 24,
+      "lookahead_rank": 16,
+      "lookahead_ds": false,
+      "center_pad": true
+    },
+    "tech": {
+      "hidden": 160,
+      "kernel_size": 5,
+      "dropout": 0.1,
+      "dilations": [
+        1,
+        1,
+        2,
+        4,
+        8,
+        16,
+        32
+      ],
+      "note_dim": 6,
+      "use_dsp_feats": true,
+      "use_dsp_v2": true,
+      "stride": 2,
+      "lookahead": 48,
+      "lookahead_rank": 32,
+      "boundary_dim": 6,
+      "lookahead_ds": true
+    }
+  },
+  "model_params": 628188,
+  "static_t": 512,
+  "calibration": {
+    "fit_split": "val",
+    "fit_note_mode": "cache",
+    "fit_boundary_mode": "pred",
+    "balance": "group",
+    "threshold": 0.8,
+    "classes": [
+      "breathe",
+      "pharyngeal",
+      "vibrato",
+      "glissando",
+      "mix",
+      "falsetto"
+    ],
+    "scale": [
+      0.868775,
+      0.751733,
+      0.840781,
+      1.006986,
+      0.861981,
+      0.778993
+    ],
+    "bias": [
+      0.857387,
+      1.242973,
+      1.015827,
+      1.929742,
+      1.64339,
+      0.345098
+    ],
+    "raw_threshold_prob": [
+      0.647666,
+      0.54752,
+      0.608408,
+      0.368263,
+      0.425983,
+      0.791929
+    ],
+    "raw_val_best_f1": [
+      0.717288,
+      0.619805,
+      0.597588,
+      0.717744,
+      0.833307,
+      0.73535
+    ],
+    "ckpt_step": 6000,
+    "n_fit_frames": 4710177,
+    "n_groups": 5,
+    "fit_metrics_before": {
+      "frame_macro_f1": 0.6368,
+      "frame_macro_ap": 0.7459,
+      "frame_macro_auc": 0.94
+    },
+    "fit_metrics_after": {
+      "frame_macro_f1": 0.6862,
+      "frame_macro_ap": 0.7459,
+      "frame_macro_auc": 0.94
+    }
+  },
+  "lookahead_frames": 48,
+  "output_delay_ms": 256.0,
+  "boundary_branch": true,
+  "arch": "tech_boundary"
+}

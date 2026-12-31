@@ -24,9 +24,19 @@ from common import (  # noqa: E402
 from model import FrameTechNet  # noqa: E402
 
 
+def build_net_from_config(cfg):
+    cfg = dict(cfg)
+    arch = cfg.get('arch', 'frame_tech')
+    if arch == 'tech_boundary':
+        from boundary_model import FrameTechBoundaryNet
+        return FrameTechBoundaryNet.from_config(cfg)
+    cfg.pop('arch', None)
+    return FrameTechNet(**cfg)
+
+
 def load_net(ckpt_path, device):
     ckpt = torch.load(ckpt_path, map_location='cpu', weights_only=True)
-    net = FrameTechNet(**ckpt['config'])
+    net = build_net_from_config(ckpt['config'])
     net.set_norm(ckpt['mel_mean'], ckpt['mel_std'])
     net.load_state_dict(ckpt['model'])
     net.to(device).eval()
@@ -99,38 +109,84 @@ def _get_note_feat(cache, o, t, note_dim, note_mode):
     return out
 
 
+def _load_boundary_targets(path):
+    meta_path = os.path.join(os.path.dirname(os.path.abspath(path)),
+                             'boundary_targets_meta.json')
+    total = None
+    if os.path.exists(meta_path):
+        import json as _json
+        with open(meta_path, encoding='utf-8') as f:
+            total = int(_json.load(f)['total_frames'])
+    if total is None:
+        raise SystemExit('boundary_targets_meta.json missing for oracle boundary mode')
+    return np.memmap(path, dtype=np.float16, mode='r', shape=(total, 6))
+
+
 @torch.no_grad()
-def collect_logits(model, cache, indices, device, batch_items=16, note_mode='cache'):
+def collect_logits(model, cache, indices, device, batch_items=16, note_mode='cache',
+                   boundary_mode='pred', boundary_targets=None, orig_off=None):
     """Full-length per-item raw logits `{item_idx: float32[T, 6]}`.
 
     note_mode (for note-conditioned models): 'cache' = score-note/phoneme features
     from the cache, 'zeros' = no score / assist OFF, 'fallback' = note channels with
     phoneme channels duplicated from note channels, 'phoneme' = oracle phoneme
     boundary features.
+    boundary_mode (for boundary-conditioned models): 'pred' = in-graph predicted
+    boundary features, 'true' = oracle true boundary features from cache.ph targets.
     """
     model.eval()
     order = sorted(indices, key=lambda i: cache.items[i]['frames'])
     note_dim = int(getattr(model, 'note_dim', 0))
+    lookahead = int(getattr(model, 'lookahead', 0))
+    boundary_dim = int(getattr(model, 'boundary_dim', 0))
+    use_true_boundary = boundary_dim > 0 and boundary_mode == 'true'
+    if use_true_boundary and boundary_targets is None:
+        cdir = getattr(cache, 'cache_dir', '')
+        boundary_targets = _load_boundary_targets(
+            os.path.join(cdir, 'boundary_targets.f16'))
     out = {}
 
     def flush(batch):
         if not batch:
             return
         max_t = max(cache.items[i]['frames'] for i in batch)
-        mel = np.full((len(batch), max_t, 80), MEL_PAD, dtype=np.float32)
-        f0 = np.zeros((len(batch), max_t), dtype=np.float32)
-        note = (np.zeros((len(batch), max_t, note_dim), dtype=np.float32)
+        t_eff = max_t + lookahead
+        mel = np.full((len(batch), t_eff, 80), MEL_PAD, dtype=np.float32)
+        f0 = np.zeros((len(batch), t_eff), dtype=np.float32)
+        note = (np.zeros((len(batch), t_eff, note_dim), dtype=np.float32)
                 if note_dim > 0 else None)
+        bfeat = (np.zeros((len(batch), t_eff, boundary_dim), dtype=np.float32)
+                 if use_true_boundary else None)
         for b, ii in enumerate(batch):
             e = cache.items[ii]
             o, t = e['offset'], e['frames']
             mel[b, :t] = cache.mel[o:o + t]
             f0[b, :t] = cache.f0[o:o + t]
+            if lookahead > 0:
+                # replicate each item's own last frame into its future tail so the
+                # lookahead window never reads another item's frames (matches the
+                # model's internal edge clamp on the final L frames).
+                mel[b, t:t + lookahead] = cache.mel[o + t - 1]
+                f0[b, t:t + lookahead] = cache.f0[o + t - 1]
             if note is not None:
                 note[b, :t] = _get_note_feat(cache, o, t, note_dim, note_mode)
+                if lookahead > 0:
+                    note[b, t:t + lookahead] = note[b, t - 1]
+            if bfeat is not None:
+                oo = int(orig_off[ii]) if orig_off is not None else int(e['offset'])
+                bfeat[b, :t] = boundary_targets[oo:oo + t]
+                if lookahead > 0:
+                    bfeat[b, t:t + lookahead] = bfeat[b, t - 1]
         mel_t = torch.from_numpy(mel).to(device)
         f0_t = torch.from_numpy(f0).to(device)
-        if note_dim > 0:
+        if boundary_dim > 0:
+            note_t = torch.from_numpy(note).to(device) if note is not None else None
+            if use_true_boundary:
+                logits = model(mel_t, f0_t, note_t,
+                               boundary_feat=torch.from_numpy(bfeat).to(device))
+            else:
+                logits = model(mel_t, f0_t, note_t)
+        elif note_dim > 0:
             logits = model(mel_t, f0_t, torch.from_numpy(note).to(device))
         else:
             logits = model(mel_t, f0_t)

@@ -8,9 +8,71 @@ The v2 pipeline (2026-12-30) supports the full GTSinger corpus (9 languages, 20 
 per-class calibration, dual frame/phoneme evaluation and a unified comparison against
 the plugin's DSP tracker.
 
-## Current release: v1.1.0 (2026-12-31)
+## Current release: v1.2.0 (2026-12-31)
 
-The deployed model is **v1.1.0** (`E:/project/GTSinger/models/v1.1.0/`, published to
+The deployed model is **v1.2.0** (`E:/project/GTSinger/models/v1.2.0/`, published to
+`lululu233/Vocal-Helper-Models` under `models/tech_recognition/v1.2.0/`, tag
+`model-v1.2.0`, Release `v1.2.0`): v1.1.0 stride-2 gated TCN backbone (hidden 160,
+7 blocks, dilations `1,1,2,4,8,16,32`, 512-frame window, `note_feat [1,512,6]`,
+19 in-graph acoustic features, **628,188 params** total) plus:
+
+1. **Lookahead head** (Plan A): a bottleneck residual aggregates the mean of the next
+   24 strided hidden states (≈ 48 mel frames) at the head. The ONNX wrapper shifts
+   logits right by 48 frames (`out[q] = probs(q-48)`), so the plugin's last-frame
+   readout lags **48 frames ≈ 256 ms** (v1.1.0 ≤ 1 frame / ~5 ms). Input/output
+   shapes and the 512-frame window are unchanged.
+2. **In-graph predicted phoneme-boundary branch** (Plan B): a tiny causal
+   `BoundaryNet` (hidden 32, 3 blocks, stride 4 centered, lookahead 24, 16,470
+   params) predicts 6 features (`is_boundary, progress, remaining, in_phoneme,
+   edge_distance, log_duration`) from shared mel/f0/note/dsp features; these are
+   concatenated into the technique backbone input. Trained from true `cache.ph` runs
+   (`boundary_targets.f16`) and mixed 50% true / 50% predicted during technique
+   fine-tuning. Still a single ONNX with the same external contract.
+
+Test metrics (100 songs / 1,951 items / 5.78 h, threshold 0.8, group-balanced val
+calibration):
+
+| model | frame F1 | frame AP | frame AUC | phoneme F1 | phoneme AP | phoneme AUC |
+| --- | --- | --- | --- | --- | --- | --- |
+| v1.0.0 ON | 0.6394 | 0.6892 | 0.9140 | 0.6239 | 0.6714 | 0.9035 |
+| v1.1.0 ON | 0.6754 | 0.7428 | 0.9278 | 0.6504 | 0.7140 | 0.9150 |
+| **v1.2.0 ON** | **0.7075** | **0.7785** | **0.9422** | **0.6888** | **0.7576** | **0.9346** |
+| v1.2.0 OFF | 0.6678 | 0.7295 | 0.9195 | 0.6548 | 0.7143 | 0.9140 |
+| v1.2.0 fallback | 0.7063 | 0.7775 | 0.9418 | 0.6879 | 0.7566 | 0.9342 |
+| v1.2.0 oracle-boundary smoothed | 0.7109 | 0.7867 | 0.9454 | — | — | — |
+
+- v1.2.0 ON per-class frame F1/AP: breathe 0.642/0.698, pharyngeal 0.658/0.740,
+  vibrato 0.610/0.637, glissando 0.739/0.827, mix 0.793/0.883, falsetto 0.802/0.886
+  (all six classes ≥ 0.64 F1; vibrato +0.0556 vs v1.1.0). vs v1.1.0: frame F1
+  +0.0321 / AP +0.0357; OFF frame F1 +0.0262 / AP +0.0349; fallback +0.0314/+0.0354.
+  vs Plan A lookahead-only (F1 0.6987 / AP 0.7698): +0.0088 / +0.0087.
+- Ablation/teacher context: v1.1.0 0.6754/0.7428; Plan A lookahead-only (L=48)
+  0.6987/0.7698; B2 with oracle true-boundary features 0.7023/0.7746 (not
+  deployable); offline teacher (non-causal, true boundaries) 0.7300/0.8014.
+- DSP comparison on the plugin frame grid: model frame F1 0.708 vs DSP 0.292
+  (+0.416); phoneme 0.685 vs DSP 0.275 (+0.410).
+- ONNX: 2,662,007 bytes, `mel [1,512,80]` + `f0_hz [1,512]` + `note_feat [1,512,6]`
+  → `probs [1,512,6]`, opset 17; PyTorch parity max 4.17e-7; single-thread ORT median
+  3.898 ms / mean 3.990 ms / p95 4.485 ms (300 iters); in-plugin `dev_server` EMA
+  4.105–4.846 ms (30 samples, mean 4.333 ms, 0/30 > 5 ms), ~20–22.7% single core.
+  **Output semantics**: last emitted frame corresponds to L=48 frames (~256 ms) earlier.
+- Pipeline: ① v1.1.0 warm start → lookahead L∈{24,48,96} 4k scan (val AP 0.7245 /
+  0.7318 / 0.7398) → L=48 12k full run (val AP 0.7378, KD noph λ=1 T=1, seed 42);
+  ② boundary target cache from `cache.ph` (`make_boundary_targets.py`); ③ lightweight
+  `BoundaryNet` (`train_boundary.py`: h80/s2/lookahead24 val boundary AP 0.586; final
+  release uses h32/s4-centered/lookahead24, 16.5k params); ④ boundary-conditioned
+  technique student (`train_tech_boundary.py`, 6 boundary-dim in_proj extension,
+  50% true / 50% predicted features, aux loss 0.3, 12k steps, val AP 0.7458);
+  ⑤ released graph combines the Plan B technique backbone with the h32 boundary
+  predictor (zero-shot val AP 0.7459, no test tuning); ⑥ group-balanced calibration
+  on val (`calibrate_group.py --balance group --boundary-mode pred`).
+- Full ablation/experiment log: `docs/plans/MODEL_IMPROVEMENT_V2_EXECUTION.md` stages
+  6–8; artifact hashes and per-class metrics in
+  `models/tech_recognition/v1.2.0/MODEL_CARD.md` on the public model repository.
+
+## Previous release: v1.1.0 (2026-12-31)
+
+The previously deployed model is **v1.1.0** (`E:/project/GTSinger/models/v1.1.0/`, published to
 `lululu233/Vocal-Helper-Models` under `models/tech_recognition/v1.1.0/`, tag
 `model-v1.1.0`, Release `v1.1.0`): causal **stride-2** gated TCN, hidden 160, 7 blocks,
 dilations `1,1,2,4,8,16,32`, **595,206 params**, static **512-frame** window (2.73 s),
@@ -346,13 +408,57 @@ is derived from GTSinger Chinese/English metadata (see `THIRD_PARTY_NOTICES.md`)
 
 Files: `common.py`, `prepare_cache.py`, `merge_caches.py`, `prepare_noise.py`,
 `prepare_noise_ext.py`, `build_lyric_phonemes.py`, `prepare_phon_feat.py`, `model.py`,
-`train.py`, `train_v2.py`, `teacher_model.py`, `train_teacher.py`, `teacher_utils.py`,
-`make_teacher_cache.py`, `calibrate.py`, `calibrate_group.py`, `evaluate.py`,
-`eval_protocol.py`, `eval_suite.py`, `eval_teacher.py`, `compare_dsp.py`,
-`export_dsp_list.py`, `export_onnx.py`, `check_onnx.py`, `bench_ort.py`,
-`make_bench_onnx.py`, `expand_hidden_ckpt.py`, this README.
+`boundary_model.py`, `make_boundary_targets.py`, `train.py`, `train_v2.py`,
+`train_boundary.py`, `train_tech_boundary.py`, `teacher_model.py`, `train_teacher.py`,
+`teacher_utils.py`, `make_teacher_cache.py`, `calibrate.py`, `calibrate_group.py`,
+`evaluate.py`, `eval_protocol.py`, `eval_suite.py`, `eval_teacher.py`,
+`compare_dsp.py`, `export_dsp_list.py`, `export_onnx.py`, `check_onnx.py`,
+`bench_ort.py`, `make_bench_onnx.py`, `expand_hidden_ckpt.py`, this README.
 
-### v1.1.0 notes / new commands
+### v1.2.0 notes / new commands
+
+```bash
+# Plan A: lookahead scan / full run (from v1.1.0 best.pt)
+python research/singtech/frame/train_v2.py --out-dir E:/project/GTSinger/models/v2_lookahead/la48_scan4k \
+  --steps 4000 --total-steps 16000 --hidden 160 --dilations 1,1,2,4,8,16,32 \
+  --use-dsp-feats --use-dsp-v2 --note-dim 6 --stride 2 --crop-len 512 --aug strong \
+  --noise-prob 0.65 --reverb-prob 0.35 --specaug-prob 0.15 --note-dropout 0.3 \
+  --phon-fallback-dropout 0.15 --ema-decay 0.999 --class-sampling-weights 1,1,1.5,1,1,1 \
+  --kd-cache .../teacher_cache_noph/teacher_logits.f16 --kd-lambda 1.0 --kd-temp 1.0 \
+  --init-ckpt .../v1.1.0/best.pt --lookahead 48 --lookahead-rank 32 --seed 42 --ram-cache
+# full: --steps 12000 --total-steps 16000 --lr 3e-4 --out-dir .../la48_full12k
+
+# Plan B: boundary targets + BoundaryNet + mixed-feature technique student
+python research/singtech/frame/make_boundary_targets.py --cache-dir E:/project/GTSinger/data/frame_cache
+python research/singtech/frame/train_boundary.py --out-dir .../b1_tiny_h32_s4c_la24 \
+  --steps 8000 --total-steps 8000 --lr 8e-4 --hidden 32 --dilations 1,2,4 --stride 4 \
+  --center-pad --lookahead 24 --lookahead-rank 16 --note-dim 6 --crop-len 512 --aug strong \
+  --noise-prob 0.65 --reverb-prob 0.35 --specaug-prob 0.15 --note-dropout 0.2 \
+  --phon-fallback-dropout 0.1 --ema-decay 0.999 --seed 42 --ram-cache --ram-targets
+python research/singtech/frame/train_tech_boundary.py --out-dir .../b2_final_mix \
+  --steps 12000 --total-steps 16000 --lr 3e-4 --hidden 160 --dilations 1,1,2,4,8,16,32 \
+  --use-dsp-feats --use-dsp-v2 --note-dim 6 --stride 2 --lookahead 48 --lookahead-rank 32 \
+  --lookahead-ds --crop-len 512 --aug strong --noise-prob 0.65 --reverb-prob 0.35 \
+  --specaug-prob 0.15 --note-dropout 0.3 --phon-fallback-dropout 0.15 --ema-decay 0.999 \
+  --class-sampling-weights 1,1,1.5,1,1,1 --kd-cache .../teacher_cache_noph/teacher_logits.f16 \
+  --kd-lambda 1.0 --kd-temp 1.0 --init-ckpt .../la48_full12k/best.pt \
+  --boundary-ckpt .../b1_c_h64_s4_la24/best.pt --boundary-mix-prob 0.5 \
+  --boundary-aux-weight 0.3 --boundary-lr-scale 0.5 --eval-boundary-mode pred \
+  --seed 42 --ram-cache --ram-targets
+# eval/calibration/export (boundary models add --boundary-mode pred|true)
+python research/singtech/frame/calibrate_group.py --ckpt .../best.pt --out .../calibration.json \
+  --balance group --boundary-mode pred
+python research/singtech/frame/eval_suite.py --ckpt .../best.pt --out-dir ... \
+  --calibration-out .../calibration.json --reuse-calibration --split test --boundary-mode pred
+python research/singtech/frame/eval_protocol.py --ckpt .../best.pt --calibration .../calibration.json \
+  --split test --note-mode cache --boundary-mode pred --sweep --out .../protocol_v120_test_on.json
+PYTHONPATH=D:/tmp/onnx39 python research/singtech/frame/export_onnx.py --ckpt .../best.pt \
+  --calibration .../calibration.json --static-t 512 --out .../tech_recognition.onnx
+PYTHONPATH=D:/tmp/ort-py312 python research/singtech/frame/check_onnx.py --onnx ... \
+  --ref .../onnx_ref_inputs.npz --iters 300
+```
+
+### v1.1.0 notes / commands
 
 ```bash
 # extended noise bank (reverb/transient/hum/wind/babble/crackle, 240 x 8 s)

@@ -255,6 +255,7 @@ def main():
     ap.add_argument('--batch-items', type=int, default=16)
     ap.add_argument('--note-mode', default='cache',
                     choices=['cache', 'zeros', 'phoneme', 'fallback'])
+    ap.add_argument('--boundary-mode', default='pred', choices=['pred', 'true'])
     ap.add_argument('--probs-in', default='',
                     help='optional npz with per-item raw logits keyed by item index')
     ap.add_argument('--save-probs', default='',
@@ -280,7 +281,8 @@ def main():
         device = torch.device('cuda' if torch.cuda.is_available() else 'cpu')
         net, ck = load_net(args.ckpt, device)
         outputs = collect_logits(net, cache, idxs, device, batch_items=args.batch_items,
-                                 note_mode=args.note_mode)
+                                 note_mode=args.note_mode,
+                                 boundary_mode=args.boundary_mode)
         cal = load_calibration(args.calibration)
         ckpt_step = ck.get('step')
     if args.save_probs:
@@ -291,6 +293,7 @@ def main():
                                 threshold=args.threshold, cal=cal)
     metrics['split'] = args.split
     metrics['note_mode'] = args.note_mode
+    metrics['boundary_mode'] = args.boundary_mode
     metrics['cache_dir'] = args.cache_dir
     metrics['metadata_path'] = meta_path
     metrics['calibration'] = cal

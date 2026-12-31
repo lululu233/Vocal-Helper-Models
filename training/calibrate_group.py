@@ -66,6 +66,7 @@ def main():
     ap.add_argument('--fit-split', default='val', choices=['val', 'train'])
     ap.add_argument('--threshold', type=float, default=0.8)
     ap.add_argument('--note-mode', default='cache', choices=['cache', 'zeros', 'fallback'])
+    ap.add_argument('--boundary-mode', default='pred', choices=['pred', 'true'])
     ap.add_argument('--balance', default='group', choices=['group', 'song', 'uniform'])
     ap.add_argument('--batch-items', type=int, default=16)
     args = ap.parse_args()
@@ -76,7 +77,7 @@ def main():
     fit_idx = val_idx if args.fit_split == 'val' else train_idx
     net, ck = load_net(args.ckpt, device)
     outputs = collect_logits(net, cache, fit_idx, device, batch_items=args.batch_items,
-                             note_mode=args.note_mode)
+                             note_mode=args.note_mode, boundary_mode=args.boundary_mode)
     zs, ys, tags = [], [], []
     for ii in fit_idx:
         e = cache.items[ii]
@@ -116,6 +117,7 @@ def main():
     cal = {
         'fit_split': args.fit_split,
         'fit_note_mode': args.note_mode,
+        'fit_boundary_mode': args.boundary_mode,
         'balance': args.balance,
         'threshold': args.threshold,
         'classes': TECH_NAMES,

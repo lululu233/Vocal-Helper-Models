@@ -27,9 +27,10 @@ from evaluate import (  # noqa: E402
 )
 
 
-def fit_calibration(net, cache, val_idx, device, threshold=0.8, note_mode='cache'):
+def fit_calibration(net, cache, val_idx, device, threshold=0.8, note_mode='cache',
+                    boundary_mode='pred'):
     outputs = collect_logits(net, cache, val_idx, device, batch_items=16,
-                             note_mode=note_mode)
+                             note_mode=note_mode, boundary_mode=boundary_mode)
     zs, ys = [], []
     for ii in val_idx:
         e = cache.items[ii]
@@ -62,6 +63,9 @@ def main():
     ap.add_argument('--metadata', default='')
     ap.add_argument('--threshold', type=float, default=0.8)
     ap.add_argument('--modes', default='cache,zeros,fallback')
+    ap.add_argument('--note-mode', default='cache',
+                    choices=['cache', 'zeros', 'phoneme', 'fallback'])
+    ap.add_argument('--boundary-mode', default='pred', choices=['pred', 'true'])
     ap.add_argument('--split', default='test', choices=['test', 'val'])
     ap.add_argument('--calibration-out', default='')
     ap.add_argument('--reuse-calibration', action='store_true')
@@ -80,7 +84,8 @@ def main():
             cal = json.load(f)
     else:
         t1 = time.time()
-        cal = fit_calibration(net, cache, val_idx, device, args.threshold, 'cache')
+        cal = fit_calibration(net, cache, val_idx, device, args.threshold, 'cache',
+                              args.boundary_mode)
         cal['ckpt_step'] = ck.get('step')
         with open(cal_path, 'w', encoding='utf-8') as f:
             json.dump(cal, f, indent=2)
@@ -90,14 +95,16 @@ def main():
     mode_name = {'cache': 'on', 'zeros': 'off', 'fallback': 'fallback',
                  'phoneme': 'phoneme'}
     summary = {'ckpt': args.ckpt, 'step': ck.get('step'), 'threshold': args.threshold,
-               'calibration': cal, 'modes': {}}
+               'boundary_mode': args.boundary_mode, 'calibration': cal, 'modes': {}}
     for mode in [m.strip() for m in args.modes.split(',') if m.strip()]:
         t2 = time.time()
-        outputs = collect_logits(net, cache, idxs, device, batch_items=16, note_mode=mode)
+        outputs = collect_logits(net, cache, idxs, device, batch_items=16, note_mode=mode,
+                                 boundary_mode=args.boundary_mode)
         metrics = evaluate_outputs(cache, outputs, idxs, meta,
                                    threshold=args.threshold, cal=cal)
         metrics['split'] = args.split
         metrics['note_mode'] = mode
+        metrics['boundary_mode'] = args.boundary_mode
         metrics['cache_dir'] = args.cache_dir
         metrics['metadata_path'] = meta_path
         metrics['calibration'] = cal

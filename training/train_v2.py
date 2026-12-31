@@ -413,21 +413,26 @@ def collect_probs(model, cache, item_indices, device, batch_items=32):
     model.eval()
     order = sorted(item_indices, key=lambda i: cache.items[i]['frames'])
     note_dim = int(getattr(model, 'note_dim', 0))
+    lookahead = int(getattr(model, 'lookahead', 0))
     ys, ps = [], []
 
     def flush(batch):
         if not batch:
             return
         max_t = max(cache.items[i]['frames'] for i in batch)
-        mel = np.full((len(batch), max_t, 80), MEL_PAD, dtype=np.float32)
-        f0 = np.zeros((len(batch), max_t), dtype=np.float32)
-        note = (np.zeros((len(batch), max_t, note_dim), dtype=np.float32)
+        t_eff = max_t + lookahead
+        mel = np.full((len(batch), t_eff, 80), MEL_PAD, dtype=np.float32)
+        f0 = np.zeros((len(batch), t_eff), dtype=np.float32)
+        note = (np.zeros((len(batch), t_eff, note_dim), dtype=np.float32)
                 if note_dim > 0 else None)
         for b, ii in enumerate(batch):
             e = cache.items[ii]
             o, T = e['offset'], e['frames']
             mel[b, :T] = cache.mel[o:o + T]
             f0[b, :T] = cache.f0[o:o + T]
+            if lookahead > 0:
+                mel[b, T:T + lookahead] = cache.mel[o + T - 1]
+                f0[b, T:T + lookahead] = cache.f0[o + T - 1]
             if note is not None:
                 k3 = min(3, note_dim)
                 if cache.note is not None:
@@ -438,6 +443,8 @@ def collect_probs(model, cache, item_indices, device, batch_items=32):
                         note[b, :T, 3:3 + kp] = cache.phon[o:o + T, :kp]
                     else:
                         note[b, :T, 3:3 + kp] = note[b, :T, :kp]
+                if lookahead > 0:
+                    note[b, T:T + lookahead] = note[b, T - 1:T]
         mel_t = torch.from_numpy(mel).to(device)
         f0_t = torch.from_numpy(f0).to(device)
         if note_dim > 0:
@@ -528,6 +535,11 @@ def main():
     ap.add_argument('--use-dsp-feats', action='store_true')
     ap.add_argument('--use-dsp-v2', action='store_true')
     ap.add_argument('--stride', type=int, default=1)
+    ap.add_argument('--lookahead', type=int, default=0,
+                    help='future frames aggregated into the head (0 = causal)')
+    ap.add_argument('--lookahead-rank', type=int, default=32)
+    ap.add_argument('--lookahead-ds', action='store_true',
+                    help='compute lookahead at the strided hidden rate (cheaper; ~same L frames)')
     ap.add_argument('--dropout', type=float, default=0.1)
     ap.add_argument('--crop-len', type=int, default=CROP_LEN)
     ap.add_argument('--aug', choices=['classic', 'strong'], default='classic')
@@ -595,7 +607,9 @@ def main():
         train_idx = train_idx + val_idx
     model = FrameTechNet(hidden=args.hidden, dropout=args.dropout, dilations=dilations,
                          note_dim=args.note_dim, use_dsp_feats=args.use_dsp_feats,
-                         use_dsp_v2=args.use_dsp_v2, stride=args.stride).to(device)
+                         use_dsp_v2=args.use_dsp_v2, stride=args.stride,
+                         lookahead=args.lookahead, lookahead_rank=args.lookahead_rank,
+                         lookahead_ds=args.lookahead_ds).to(device)
     model.set_norm(cache.norm['mel_mean'], cache.norm['mel_std'])
     if args.init_ckpt:
         loaded, skipped = _load_init_weights(model, args.init_ckpt)

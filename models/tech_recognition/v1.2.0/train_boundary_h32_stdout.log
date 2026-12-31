@@ -1,0 +1,30 @@
+[train_boundary] device=cuda
+[ram-cache] loaded 26677 items / 75.3 h (8.13 GB mel) in 8.3s
+[train_boundary] items train=24271 val=2406 targets=ram note=yes
+[train_boundary] train boundary rate=0.02339 pos_weight_b=3.877
+[train_boundary] params=16470 config={'arch': 'boundary', 'hidden': 32, 'kernel_size': 5, 'dropout': 0.1, 'dilations': [1, 2, 4], 'note_dim': 6, 'use_dsp_feats': True, 'stride': 4, 'lookahead': 24, 'lookahead_rank': 16, 'lookahead_ds': False, 'center_pad': True} crop_len=512 aug=strong noise=0.65 reverb=0.35 specaug=0.15
+[train_boundary] step 1000/8000 loss=0.7315 b=0.3276 in=0.0670 reg=0.2022 dur=0.3363 lr=7.91e-04 elapsed=30s
+[val] step 1000 boundary AP=0.05532 AUC=0.68626 F1best=0.11223@0.19334 F1@.5=0.0 progMAE=0.27247 edgeMAE=0.19021 inph_AP=1.0 (5.4s)
+[train_boundary] saved best.pt (boundary_ap=0.05532, step=1000)
+[train_boundary] step 2000/8000 loss=0.5003 b=0.2479 in=0.0007 reg=0.1522 dur=0.1995 lr=7.25e-04 elapsed=63s
+[val] step 2000 boundary AP=0.15552 AUC=0.8424 F1best=0.29724@0.2695 F1@.5=0.21142 progMAE=0.17827 edgeMAE=0.10192 inph_AP=1.0 (4.9s)
+[train_boundary] saved best.pt (boundary_ap=0.15552, step=2000)
+[train_boundary] step 3000/8000 loss=0.4758 b=0.2377 in=0.0003 reg=0.1452 dur=0.1855 lr=6.03e-04 elapsed=94s
+[val] step 3000 boundary AP=0.19694 AUC=0.8662 F1best=0.33301@0.36149 F1@.5=0.32027 progMAE=0.14896 edgeMAE=0.08956 inph_AP=1.0 (4.8s)
+[train_boundary] saved best.pt (boundary_ap=0.19694, step=3000)
+[train_boundary] step 4000/8000 loss=0.4676 b=0.2348 in=0.0002 reg=0.1424 dur=0.1805 lr=4.46e-04 elapsed=126s
+[val] step 4000 boundary AP=0.24874 AUC=0.87626 F1best=0.36791@0.52315 F1@.5=0.3661 progMAE=0.14201 edgeMAE=0.08521 inph_AP=1.0 (4.9s)
+[train_boundary] saved best.pt (boundary_ap=0.24874, step=4000)
+[train_boundary] step 5000/8000 loss=0.4599 b=0.2311 in=0.0002 reg=0.1402 dur=0.1770 lr=2.83e-04 elapsed=158s
+[val] step 5000 boundary AP=0.27443 AUC=0.88119 F1best=0.38916@0.51446 F1@.5=0.38797 progMAE=0.13982 edgeMAE=0.0832 inph_AP=1.0 (4.7s)
+[train_boundary] saved best.pt (boundary_ap=0.27443, step=5000)
+[train_boundary] step 6000/8000 loss=0.4561 b=0.2288 in=0.0001 reg=0.1396 dur=0.1751 lr=1.41e-04 elapsed=189s
+[val] step 6000 boundary AP=0.28729 AUC=0.88419 F1best=0.40033@0.5028 F1@.5=0.40019 progMAE=0.13884 edgeMAE=0.0823 inph_AP=1.0 (4.7s)
+[train_boundary] saved best.pt (boundary_ap=0.28729, step=6000)
+[train_boundary] step 7000/8000 loss=0.4539 b=0.2281 in=0.0001 reg=0.1390 dur=0.1735 lr=4.42e-05 elapsed=221s
+[val] step 7000 boundary AP=0.29471 AUC=0.88593 F1best=0.40638@0.5041 F1@.5=0.40604 progMAE=0.13841 edgeMAE=0.08191 inph_AP=1.0 (4.7s)
+[train_boundary] saved best.pt (boundary_ap=0.29471, step=7000)
+[train_boundary] step 8000/8000 loss=0.4530 b=0.2277 in=0.0001 reg=0.1386 dur=0.1732 lr=1.00e-05 elapsed=252s
+[val] step 8000 boundary AP=0.29889 AUC=0.88678 F1best=0.40857@0.5092 F1@.5=0.40833 progMAE=0.13822 edgeMAE=0.08177 inph_AP=1.0 (4.7s)
+[train_boundary] saved best.pt (boundary_ap=0.29889, step=8000)
+[train_boundary] done in 257s; best boundary_ap=0.29889 @ step 8000

@@ -19,6 +19,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 if HERE not in sys.path:
     sys.path.insert(0, HERE)
 from model import FrameTechExport, FrameTechNet, TECH_NAMES  # noqa: E402
+from evaluate import build_net_from_config  # noqa: E402
 
 
 def main():
@@ -32,7 +33,7 @@ def main():
     args = ap.parse_args()
     os.makedirs(os.path.dirname(os.path.abspath(args.out)), exist_ok=True)
     ckpt = torch.load(args.ckpt, map_location='cpu', weights_only=True)
-    net = FrameTechNet(**ckpt['config'])
+    net = build_net_from_config(ckpt['config'])
     net.set_norm(ckpt['mel_mean'], ckpt['mel_std'])
     net.load_state_dict(ckpt['model'])
     net.eval()
@@ -102,6 +103,10 @@ def main():
         'model_params': int(sum(p.numel() for p in net.parameters())),
         'static_t': int(args.static_t),
         'calibration': cal,
+        'lookahead_frames': int(getattr(net, 'lookahead', 0)),
+        'output_delay_ms': round(float(getattr(net, 'lookahead', 0)) * 128.0 / 24000.0 * 1000.0, 2),
+        'boundary_branch': bool(int(getattr(net, 'boundary_dim', 0)) > 0),
+        'arch': str(net.config.get('arch', 'frame_tech') if hasattr(net, 'config') else 'frame_tech'),
     }
     with open(os.path.join(os.path.dirname(os.path.abspath(args.out)), 'model_meta.json'), 'w',
               encoding='utf-8') as f:

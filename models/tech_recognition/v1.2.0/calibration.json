@@ -1,0 +1,60 @@
+{
+  "fit_split": "val",
+  "fit_note_mode": "cache",
+  "fit_boundary_mode": "pred",
+  "balance": "group",
+  "threshold": 0.8,
+  "classes": [
+    "breathe",
+    "pharyngeal",
+    "vibrato",
+    "glissando",
+    "mix",
+    "falsetto"
+  ],
+  "scale": [
+    0.868775,
+    0.751733,
+    0.840781,
+    1.006986,
+    0.861981,
+    0.778993
+  ],
+  "bias": [
+    0.857387,
+    1.242973,
+    1.015827,
+    1.929742,
+    1.64339,
+    0.345098
+  ],
+  "raw_threshold_prob": [
+    0.647666,
+    0.54752,
+    0.608408,
+    0.368263,
+    0.425983,
+    0.791929
+  ],
+  "raw_val_best_f1": [
+    0.717288,
+    0.619805,
+    0.597588,
+    0.717744,
+    0.833307,
+    0.73535
+  ],
+  "ckpt_step": 6000,
+  "n_fit_frames": 4710177,
+  "n_groups": 5,
+  "fit_metrics_before": {
+    "frame_macro_f1": 0.6368,
+    "frame_macro_ap": 0.7459,
+    "frame_macro_auc": 0.94
+  },
+  "fit_metrics_after": {
+    "frame_macro_f1": 0.6862,
+    "frame_macro_ap": 0.7459,
+    "frame_macro_auc": 0.94
+  }
+}
