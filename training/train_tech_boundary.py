@@ -151,6 +151,8 @@ def main():
     ap.add_argument('--specaug-freq-max', type=int, default=12)
     ap.add_argument('--specaug-time-max', type=int, default=16)
     ap.add_argument('--class-sampling-weights', type=str, default='1,1,1.5,1,1,1')
+    ap.add_argument('--lang-sampling-weights', type=str, default='',
+                    help='comma list Language:weight for uniform-crop sampling, e.g. Russian:2.0,Korean:1.5')
     ap.add_argument('--pos-weight', type=str, default='auto')
     ap.add_argument('--ema-decay', type=float, default=0.999)
     ap.add_argument('--init-ckpt', default='E:/project/GTSinger/models/v1.1.0/best.pt')
@@ -265,6 +267,23 @@ def main():
         return 1e-5 + (args.lr - 1e-5) * 0.5 * (1.0 + math.cos(math.pi * prog))
 
     train_frames = np.asarray([cache.items[i]['frames'] for i in train_idx], dtype=np.int64)
+    lang_w = {}
+    if args.lang_sampling_weights:
+        for part in args.lang_sampling_weights.split(','):
+            if ':' in part:
+                k, v = part.split(':', 1)
+                lang_w[k.strip()] = float(v)
+        w_item = np.asarray([lang_w.get(cache.items[i].get('language', ''), 1.0)
+                             for i in train_idx], dtype=np.float64)
+        train_frames = np.rint(train_frames * w_item).astype(np.int64)
+        tot = max(int(train_frames.sum()), 1)
+        fr_by = {}
+        for j, i in enumerate(train_idx):
+            lg = cache.items[i].get('language', '')
+            fr_by[lg] = fr_by.get(lg, 0) + int(train_frames[j])
+        print('[train_tb] lang sampling weights', lang_w, 'effective frame share',
+              {k: round(v / tot, 3) for k, v in sorted(fr_by.items(), key=lambda x: -x[1])},
+              flush=True)
     cum_frames = np.cumsum(train_frames)
     total_train_frames = int(cum_frames[-1])
     pos_index = tv2.PosIndex(cache, train_idx)

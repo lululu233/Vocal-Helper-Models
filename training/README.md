@@ -8,7 +8,48 @@ The v2 pipeline (2026-12-30) supports the full GTSinger corpus (9 languages, 20 
 per-class calibration, dual frame/phoneme evaluation and a unified comparison against
 the plugin's DSP tracker.
 
-## Current release: v1.2.0 (2026-12-31)
+## Current release: v1.3.0 (2026-12-31)
+
+The deployed model is **v1.3.0** (`E:/project/GTSinger/models/v1.3.0/`, published to
+`lululu233/Vocal-Helper-Models` under `models/tech_recognition/v1.3.0/`, tag
+`model-v1.3.0`, Release `v1.3.0`): same 628,188-param single ONNX as v1.2.0
+(stride-2 gated TCN backbone + in-graph predicted phoneme-boundary branch, static
+512-frame window, `note_feat [1,512,6]`), with:
+
+1. **Lookahead L=64** (was L=48): the head aggregates the next 32 strided hidden
+   states (≈ 64 mel frames); wrapper shifts logits right by 64 frames, so the plugin
+   last-frame readout lags **64 frames ≈ 341.3 ms** (v1.2.0 256 ms, still ≤0.5 s).
+2. **Vibrato / low-resource-language fine-tune**: continuation from v1.2.0 `best.pt`
+   (6,000 steps, lr 1.5e-4, seed 42) with vibrato sampling weight 2.5× and
+   `--lang-sampling-weights` up-weighting low-resource languages (Russian 2.5×,
+   Korean 1.8×, Japanese 1.4×, Spanish/German 1.2×, English 0.85×, Chinese 0.75×).
+
+Test metrics (100 songs / 1,951 items / 5.78 h, threshold 0.8, group-balanced val
+calibration):
+
+| model | frame F1 | frame AP | frame AUC | phoneme F1 | phoneme AP | phoneme AUC |
+| --- | --- | --- | --- | --- | --- | --- |
+| v1.2.0 ON | 0.7075 | 0.7785 | 0.9422 | 0.6888 | 0.7576 | 0.9346 |
+| **v1.3.0 ON** | **0.7139** | **0.7837** | **0.9447** | **0.6959** | **0.7645** | **0.9378** |
+| v1.3.0 OFF | 0.6718 | 0.7341 | 0.9219 | 0.6585 | 0.7203 | 0.9171 |
+| v1.3.0 fallback | 0.7126 | 0.7824 | 0.9443 | 0.6945 | 0.7632 | 0.9373 |
+| v1.3.0 oracle-boundary smoothed | 0.718 | 0.791 | 0.948 | — | — | — |
+
+- vs v1.2.0 ON: frame F1 +0.0064 / AP +0.0052 / AUC +0.0025; phoneme F1 +0.0071.
+  All six class F1 values improve: breathe 0.643, pharyngeal 0.660, vibrato **0.629**
+  (+0.018), glissando 0.748, mix 0.798, falsetto 0.807. All 9 language frame
+  macro-F1 improve (mean 0.6389→0.6470; Russian 0.4505→0.4669, Korean 0.6100→0.6168,
+  English 0.6987→0.7158). DSP comparison: model frame F1 0.714 vs DSP 0.292,
+  phoneme 0.692 vs DSP 0.275.
+- ONNX: 2,662,007 bytes, parity max 4.77e-7; single-thread ORT median 3.913 ms /
+  mean 4.016 / p95 4.687 ms (300 iters); dev_server EMA 4.127–4.742 ms (30 samples,
+  mean 4.317, 0/30 >5 ms), ~19.4–22.2% single core. Output delay L=64 ≈ 341.3 ms.
+- Ablations (val AP): v1.2.0 0.7459; zero-shot L64 0.7486; L64 default-sampling
+  control 0.7488; L48 + same sampling 0.7467; L64 + vibrato/language sampling
+  **0.7506** (best step 5k). Full log: `docs/plans/MODEL_IMPROVEMENT_V2_EXECUTION.md`
+  stages 6–10.
+
+## Previous release: v1.2.0 (2026-12-31)
 
 The deployed model is **v1.2.0** (`E:/project/GTSinger/models/v1.2.0/`, published to
 `lululu233/Vocal-Helper-Models` under `models/tech_recognition/v1.2.0/`, tag
@@ -70,7 +111,7 @@ calibration):
   6–8; artifact hashes and per-class metrics in
   `models/tech_recognition/v1.2.0/MODEL_CARD.md` on the public model repository.
 
-## Previous release: v1.1.0 (2026-12-31)
+## Earlier release: v1.1.0 (2026-12-31)
 
 The previously deployed model is **v1.1.0** (`E:/project/GTSinger/models/v1.1.0/`, published to
 `lululu233/Vocal-Helper-Models` under `models/tech_recognition/v1.1.0/`, tag
@@ -414,6 +455,24 @@ Files: `common.py`, `prepare_cache.py`, `merge_caches.py`, `prepare_noise.py`,
 `evaluate.py`, `eval_protocol.py`, `eval_suite.py`, `eval_teacher.py`,
 `compare_dsp.py`, `export_dsp_list.py`, `export_onnx.py`, `check_onnx.py`,
 `bench_ort.py`, `make_bench_onnx.py`, `expand_hidden_ckpt.py`, this README.
+
+### v1.3.0 notes / new command
+
+```bash
+# continuation from v1.2.0 best.pt: L=64 lookahead + vibrato 2.5x + low-resource language weighting
+python research/singtech/frame/train_tech_boundary.py --out-dir .../opt_l64_vib_lang \
+  --steps 6000 --total-steps 6000 --lr 1.5e-4 --hidden 160 --dilations 1,1,2,4,8,16,32 \
+  --use-dsp-feats --use-dsp-v2 --note-dim 6 --stride 2 --lookahead 64 --lookahead-rank 32 \
+  --lookahead-ds --crop-len 512 --aug strong --noise-prob 0.65 --reverb-prob 0.35 \
+  --specaug-prob 0.15 --note-dropout 0.3 --phon-fallback-dropout 0.15 \
+  --class-sampling-weights 1,1,2.5,1,1,1 \
+  --lang-sampling-weights Russian:2.5,Korean:1.8,Japanese:1.4,Spanish:1.2,German:1.2,French:1.0,Italian:1.0,English:0.85,Chinese:0.75 \
+  --kd-cache .../teacher_cache_noph/teacher_logits.f16 --kd-lambda 1.0 --kd-temp 1.0 \
+  --ema-decay 0.999 --init-ckpt E:/project/GTSinger/models/v1.2.0/best.pt \
+  --boundary-ckpt .../b1_tiny_h32_s4c_la24/best.pt --boundary-mix-prob 0.5 \
+  --boundary-aux-weight 0.3 --boundary-lr-scale 0.5 --eval-boundary-mode pred \
+  --seed 42 --ram-cache --ram-targets --val-every 1000
+```
 
 ### v1.2.0 notes / new commands
 

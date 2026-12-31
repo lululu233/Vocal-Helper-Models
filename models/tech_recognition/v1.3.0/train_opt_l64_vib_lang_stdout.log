@@ -1,0 +1,26 @@
+[train_tb] device=cuda
+[ram-cache] loaded 26677 items / 75.3 h (8.13 GB mel) in 11.0s
+[train_tb] items train=24271 val=2406 targets=ram
+[train_tb] pos_weight=[2.441, 2.448, 2.486, 1.0, 1.0, 1.654] boundary_rate=0.02339 pos_weight_b=3.877
+[train_tb] boundary init from E:/project/GTSinger/models/v2_boundary/b1_tiny_h32_s4c_la24/best.pt step=8000 config={'arch': 'boundary', 'hidden': 32, 'kernel_size': 5, 'dropout': 0.1, 'dilations': [1, 2, 4], 'note_dim': 6, 'use_dsp_feats': True, 'stride': 4, 'lookahead': 24, 'lookahead_rank': 16, 'lookahead_ds': False, 'center_pad': True}
+[train_tb] tech init from E:/project/GTSinger/models/v1.2.0/best.pt: loaded 72, skipped [], init_step=6000
+[train_tb] params=628188 tech_params=611718 boundary_params=16470 lookahead=64 mix_prob=0.5 aux_w=0.3 freeze_boundary=False
+[train_tb] teacher cache=E:/project/GTSinger/data/teacher_cache_noph/teacher_logits.f16 frames=54700216 lambda=1.0 T=1.0
+[train_tb] lang sampling weights {'Russian': 2.5, 'Korean': 1.8, 'Japanese': 1.4, 'Spanish': 1.2, 'German': 1.2, 'French': 1.0, 'Italian': 1.0, 'English': 0.85, 'Chinese': 0.75} effective frame share {'Korean': 0.158, 'Chinese': 0.14, 'German': 0.122, 'English': 0.119, 'Russian': 0.115, 'Spanish': 0.105, 'French': 0.09, 'Japanese': 0.085, 'Italian': 0.066}
+[train_tb] step 1000/6000 loss=0.6653 hard=0.2703 kd=0.2528 baux=0.4740 lr=1.47e-04 elapsed=48s
+[val] step 1000 macro_ap=0.7494 macro_auc=0.9416 macro_f1=0.6385 | b_ap=0.3 b_f1=0.40839 progMAE=0.13818 (14.9s)
+[train_tb] saved best.pt (macro_ap=0.7494, step=1000)
+[train_tb] step 2000/6000 loss=0.6650 hard=0.2697 kd=0.2535 baux=0.4727 lr=1.26e-04 elapsed=108s
+[val] step 2000 macro_ap=0.75 macro_auc=0.9422 macro_f1=0.6397 | b_ap=0.30139 b_f1=0.40895 progMAE=0.13821 (13.5s)
+[train_tb] saved best.pt (macro_ap=0.75, step=2000)
+[train_tb] step 3000/6000 loss=0.6629 hard=0.2689 kd=0.2531 baux=0.4699 lr=9.00e-05 elapsed=167s
+[val] step 3000 macro_ap=0.7499 macro_auc=0.9423 macro_f1=0.6408 | b_ap=0.30275 b_f1=0.40926 progMAE=0.13826 (13.4s)
+[train_tb] step 4000/6000 loss=0.6575 hard=0.2656 kd=0.2508 baux=0.4705 lr=5.10e-05 elapsed=226s
+[val] step 4000 macro_ap=0.7502 macro_auc=0.9422 macro_f1=0.6419 | b_ap=0.30424 b_f1=0.40979 progMAE=0.13821 (13.4s)
+[train_tb] saved best.pt (macro_ap=0.7502, step=4000)
+[train_tb] step 5000/6000 loss=0.6525 hard=0.2614 kd=0.2496 baux=0.4721 lr=2.11e-05 elapsed=284s
+[val] step 5000 macro_ap=0.7506 macro_auc=0.9424 macro_f1=0.6421 | b_ap=0.3057 b_f1=0.41005 progMAE=0.13818 (13.3s)
+[train_tb] saved best.pt (macro_ap=0.7506, step=5000)
+[train_tb] step 6000/6000 loss=0.6518 hard=0.2612 kd=0.2492 baux=0.4711 lr=1.00e-05 elapsed=343s
+[val] step 6000 macro_ap=0.7503 macro_auc=0.9423 macro_f1=0.6419 | b_ap=0.30642 b_f1=0.41019 progMAE=0.13816 (13.3s)
+[train_tb] done in 356s; best macro_ap=0.7506 @ step 5000

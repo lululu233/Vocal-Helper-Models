@@ -1,0 +1,221 @@
+{
+  "n_items": 1951,
+  "n_frames": 1945925,
+  "n_phonemes": 88276,
+  "threshold": 0.8,
+  "grid": "dsp_frames",
+  "frame": {
+    "dsp": {
+      "breathe": {
+        "precision": 0.1426,
+        "recall": 0.3836,
+        "f1": 0.2079,
+        "acc": 0.8064,
+        "support": 128947
+      },
+      "pharyngeal": {
+        "precision": 0.1606,
+        "recall": 0.6832,
+        "f1": 0.2601,
+        "acc": 0.6974,
+        "support": 151519
+      },
+      "vibrato": {
+        "precision": 0.1599,
+        "recall": 0.4666,
+        "f1": 0.2382,
+        "acc": 0.7793,
+        "support": 143891
+      },
+      "glissando": {
+        "precision": 0.4246,
+        "recall": 0.347,
+        "f1": 0.3819,
+        "acc": 0.653,
+        "support": 601055
+      },
+      "mix": {
+        "precision": 0.3841,
+        "recall": 0.3303,
+        "f1": 0.3552,
+        "acc": 0.5995,
+        "support": 649832
+      },
+      "falsetto": {
+        "precision": 0.2416,
+        "recall": 0.4309,
+        "f1": 0.3096,
+        "acc": 0.8205,
+        "support": 181732
+      },
+      "macro_f1": 0.2922
+    },
+    "model": {
+      "breathe": {
+        "precision": 0.6235,
+        "recall": 0.664,
+        "f1": 0.6431,
+        "acc": 0.9512,
+        "support": 128947,
+        "auc": 0.9583,
+        "ap": 0.6954
+      },
+      "pharyngeal": {
+        "precision": 0.6595,
+        "recall": 0.6611,
+        "f1": 0.6603,
+        "acc": 0.947,
+        "support": 151519,
+        "auc": 0.9596,
+        "ap": 0.7448
+      },
+      "vibrato": {
+        "precision": 0.6891,
+        "recall": 0.5779,
+        "f1": 0.6286,
+        "acc": 0.9495,
+        "support": 143891,
+        "auc": 0.9277,
+        "ap": 0.652
+      },
+      "glissando": {
+        "precision": 0.7475,
+        "recall": 0.7491,
+        "f1": 0.7483,
+        "acc": 0.8444,
+        "support": 601055,
+        "auc": 0.9082,
+        "ap": 0.8376
+      },
+      "mix": {
+        "precision": 0.776,
+        "recall": 0.8207,
+        "f1": 0.7978,
+        "acc": 0.861,
+        "support": 649832,
+        "auc": 0.9327,
+        "ap": 0.886
+      },
+      "falsetto": {
+        "precision": 0.8133,
+        "recall": 0.8003,
+        "f1": 0.8068,
+        "acc": 0.9642,
+        "support": 181732,
+        "auc": 0.9813,
+        "ap": 0.8872
+      },
+      "macro_f1": 0.7142,
+      "macro_auc": 0.9446,
+      "macro_ap": 0.7838
+    },
+    "delta_model_minus_dsp": 0.422
+  },
+  "phoneme": {
+    "dsp": {
+      "breathe": {
+        "precision": 0.144,
+        "recall": 0.3923,
+        "f1": 0.2107,
+        "acc": 0.7807,
+        "support": 6584
+      },
+      "pharyngeal": {
+        "precision": 0.1732,
+        "recall": 0.5761,
+        "f1": 0.2663,
+        "acc": 0.7344,
+        "support": 7384
+      },
+      "vibrato": {
+        "precision": 0.1028,
+        "recall": 0.3383,
+        "f1": 0.1577,
+        "acc": 0.8193,
+        "support": 4413
+      },
+      "glissando": {
+        "precision": 0.374,
+        "recall": 0.3899,
+        "f1": 0.3818,
+        "acc": 0.6568,
+        "support": 23992
+      },
+      "mix": {
+        "precision": 0.406,
+        "recall": 0.277,
+        "f1": 0.3293,
+        "acc": 0.5749,
+        "support": 33259
+      },
+      "falsetto": {
+        "precision": 0.2335,
+        "recall": 0.4439,
+        "f1": 0.306,
+        "acc": 0.7934,
+        "support": 9059
+      },
+      "macro_f1": 0.2753
+    },
+    "model": {
+      "breathe": {
+        "precision": 0.629,
+        "recall": 0.6349,
+        "f1": 0.6319,
+        "acc": 0.9448,
+        "support": 6584,
+        "auc": 0.9383,
+        "ap": 0.6765
+      },
+      "pharyngeal": {
+        "precision": 0.6614,
+        "recall": 0.6561,
+        "f1": 0.6588,
+        "acc": 0.9431,
+        "support": 7384,
+        "auc": 0.9463,
+        "ap": 0.7459
+      },
+      "vibrato": {
+        "precision": 0.6445,
+        "recall": 0.4967,
+        "f1": 0.561,
+        "acc": 0.9611,
+        "support": 4413,
+        "auc": 0.9121,
+        "ap": 0.5743
+      },
+      "glissando": {
+        "precision": 0.7002,
+        "recall": 0.7272,
+        "f1": 0.7134,
+        "acc": 0.8412,
+        "support": 23992,
+        "auc": 0.8936,
+        "ap": 0.7953
+      },
+      "mix": {
+        "precision": 0.78,
+        "recall": 0.7995,
+        "f1": 0.7896,
+        "acc": 0.8395,
+        "support": 33259,
+        "auc": 0.9065,
+        "ap": 0.8761
+      },
+      "falsetto": {
+        "precision": 0.8184,
+        "recall": 0.7809,
+        "f1": 0.7992,
+        "acc": 0.9597,
+        "support": 9059,
+        "auc": 0.9694,
+        "ap": 0.8772
+      },
+      "macro_f1": 0.6923,
+      "macro_auc": 0.9277,
+      "macro_ap": 0.7576
+    },
+    "delta_model_minus_dsp": 0.417
+  }
+}

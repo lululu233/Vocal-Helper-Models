@@ -1,5 +1,32 @@
 # Changelog
 
+## v1.3.0 (2026-12-31)
+
+- Fourth public model release: `tech_recognition.onnx` (2,662,007 bytes,
+  SHA-256 `90cd2ef0...da207`), 628,188 params, static 512-frame window,
+  `note_feat [1,512,6]`, calibrated threshold 0.8. Same single-ONNX architecture as
+  v1.2.0 (stride-2 gated TCN backbone + in-graph predicted phoneme-boundary branch)
+  with:
+  - **Lookahead L=64** (was L=48): the last output frame now corresponds to **64
+    frames (~341.3 ms) earlier** (v1.2.0: 48 frames / 256 ms; still ≤ 0.5 s).
+    Input/output shapes and plugin contract unchanged.
+  - **Vibrato / low-resource-language fine-tune** from v1.2.0 `best.pt`: 6,000 steps,
+    lr 1.5e-4, seed 42, vibrato sampling weight 2.5×, language sampling weights
+    up-weighting Russian/Korean/Japanese/Spanish/German; best val macro-AP 0.7506
+    (step 5,000).
+- Test metrics (100 songs / 1,951 items / 5.78 h): score assist ON frame macro-F1
+  **0.7139** / AP **0.7837** / AUC **0.9447**, phoneme F1 **0.6959** / AP 0.7645;
+  OFF 0.6718 / 0.7341 / 0.9219; fallback 0.7126 / 0.7824 / 0.9443. All 6 class F1
+  values improve (vibrato 0.6104 → 0.6285); all 9 languages improve (language frame
+  macro-F1 mean 0.6389 → 0.6470). vs v1.2.0 ON: frame F1 +0.0064 / AP +0.0052.
+- Runtime: single-thread ORT median 3.91 ms / mean 4.02 ms / p95 4.69 ms; in-plugin
+  `dev_server` EMA 4.13–4.74 ms (30 samples, mean 4.32 ms, 0/30 > 5 ms), ~19.4–22.2%
+  single core. PyTorch parity 4.77e-7. Compatible with plugin 0.1.1+ (no plugin code
+  change). v1.0.0/v1.1.0/v1.2.0 Releases, tags and directories untouched.
+- Versioned git artifacts under `models/tech_recognition/v1.3.0/` and updated training
+  snapshot under `training/` (`--lang-sampling-weights` in `train_tech_boundary.py`,
+  `train_recipe.json` v1_3_0 section, updated README).
+
 ## v1.2.0 (2026-12-31)
 
 - Third public model release: `tech_recognition.onnx` (2,662,007 bytes,

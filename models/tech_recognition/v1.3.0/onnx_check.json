@@ -1,0 +1,37 @@
+{
+  "onnx": "E:/project/GTSinger/models/v2_opt/opt_l64_vib_lang/tech_recognition.onnx",
+  "onnx_size": 2662007,
+  "inputs": {
+    "mel": [
+      1,
+      512,
+      80
+    ],
+    "f0_hz": [
+      1,
+      512
+    ],
+    "note_feat": [
+      1,
+      512,
+      6
+    ]
+  },
+  "outputs": {
+    "probs": [
+      1,
+      512,
+      6
+    ]
+  },
+  "parity_max_abs_diff": 4.76837158203125e-07,
+  "parity_mean_abs_diff": 8.068551693440895e-08,
+  "parity_pass_1e-5": true,
+  "ort_version": "1.32.0",
+  "median_ms": 3.913,
+  "mean_ms": 4.016,
+  "p95_ms": 4.687,
+  "p99_ms": 5.433,
+  "min_ms": 3.602,
+  "iters": 300
+}

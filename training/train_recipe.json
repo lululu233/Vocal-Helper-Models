@@ -595,5 +595,123 @@
       "export": "export_onnx.py --static-t 512 --calibration calibration.json -> single ONNX (boundary branch in-graph)",
       "verification": "check_onnx.py parity 4.17e-7<=1e-5; bench/check ORT median 3.898 ms / mean 3.990 / p95 4.485 ms; dev_server EMA 4.105-4.846 ms"
     }
+  },
+  "v1_3_0": {
+    "release": "v1.3.0 (2026-12-31); model-v1.3.0 git snapshot tag; continuation of v1.2.0 with lookahead L=64 and vibrato/low-resource-language sampling",
+    "contract": "mel [1,512,80] + f0_hz [1,512] + note_feat [1,512,6] -> probs [1,512,6]; static T=512; output last frame corresponds to 64 frames (~341.3 ms) earlier (wrapper shifts logits right by L=64; first 64 outputs z[0] placeholders); calibrated threshold 0.8",
+    "changes_vs_v1_2_0": {
+      "lookahead": "48 -> 64 frames (lookahead_ds Ld=32 at strided hidden rate); output_delay_ms 256 -> 341.33",
+      "sampling": "class_sampling_weights 1,1,2.5,1,1,1 (vibrato 2.5x); new --lang-sampling-weights Russian:2.5,Korean:1.8,Japanese:1.4,Spanish:1.2,German:1.2,French:1.0,Italian:1.0,English:0.85,Chinese:0.75",
+      "architecture": "unchanged 628,188 params (tech_net 611,718 + boundary_net 16,470 h32 s4 center la24 rank16)"
+    },
+    "training": {
+      "script": "train_tech_boundary.py",
+      "init_ckpt": "E:/project/GTSinger/models/v1.2.0/best.pt",
+      "boundary_ckpt": "E:/project/GTSinger/models/v2_boundary/b1_tiny_h32_s4c_la24/best.pt",
+      "steps": 6000,
+      "total_steps": 6000,
+      "lr": 0.00015,
+      "seed": 42,
+      "elapsed_s": 356,
+      "lookahead": 64,
+      "lookahead_ds": true,
+      "boundary_mix_prob": 0.5,
+      "boundary_aux_weight": 0.3,
+      "boundary_lr_scale": 0.5,
+      "ema_decay": 0.999,
+      "kd": "teacher_cache_noph lambda1 T1",
+      "aug": "strong; noise 0.65; reverb 0.35; specaug 0.15; note_dropout 0.3; phon_fallback_dropout 0.15",
+      "val_macro_ap_curve": {
+        "1000": 0.7494,
+        "2000": 0.75,
+        "3000": 0.7499,
+        "4000": 0.7502,
+        "5000": 0.7506,
+        "6000": 0.7503
+      },
+      "best_step": 5000,
+      "best_val_macro_ap": 0.7506,
+      "val_calibrated": {
+        "frame_f1": 0.6914,
+        "frame_ap": 0.7506,
+        "frame_auc": 0.9424,
+        "phoneme_f1": 0.6673,
+        "phoneme_ap": 0.7242,
+        "phoneme_auc": 0.9315
+      }
+    },
+    "ablations": {
+      "scan_4k_val_ap": {
+        "L48": 0.7318,
+        "L64": 0.7356,
+        "L80": 0.7382
+      },
+      "zero_shot_lookahead_swap_val_ap": {
+        "L32": 0.7403,
+        "L48": 0.7459,
+        "L64": 0.7486,
+        "L80": 0.749,
+        "L96": 0.7481
+      },
+      "model_soup_val_ap_max": 0.7468,
+      "l64_default_sampling_ctrl_val_ap": 0.7488,
+      "l48_same_sampling_val_ap": 0.7467,
+      "l64_breathe_adjusted_cont_val_ap": 0.7502
+    },
+    "test_metrics": {
+      "on": {
+        "frame_f1": 0.7139,
+        "frame_ap": 0.7837,
+        "frame_auc": 0.9447,
+        "phoneme_f1": 0.6959,
+        "phoneme_ap": 0.7645,
+        "phoneme_auc": 0.9378
+      },
+      "off": {
+        "frame_f1": 0.6718,
+        "frame_ap": 0.7341,
+        "frame_auc": 0.9219,
+        "phoneme_f1": 0.6585,
+        "phoneme_ap": 0.7203,
+        "phoneme_auc": 0.9171
+      },
+      "fallback": {
+        "frame_f1": 0.7126,
+        "frame_ap": 0.7824,
+        "frame_auc": 0.9443,
+        "phoneme_f1": 0.6945,
+        "phoneme_ap": 0.7632,
+        "phoneme_auc": 0.9373
+      },
+      "class_f1_on": {
+        "breathe": 0.643,
+        "pharyngeal": 0.6601,
+        "vibrato": 0.6285,
+        "glissando": 0.7481,
+        "mix": 0.7976,
+        "falsetto": 0.8065
+      },
+      "class_ap_on": {
+        "breathe": 0.6953,
+        "pharyngeal": 0.7447,
+        "vibrato": 0.6518,
+        "glissando": 0.8373,
+        "mix": 0.8859,
+        "falsetto": 0.887
+      },
+      "language_frame_macro_f1_mean": 0.647,
+      "compare_dsp_model_frame_f1": 0.7142,
+      "compare_dsp_model_phoneme_f1": 0.6923
+    },
+    "runtime": {
+      "onnx_bytes": 2662007,
+      "onnx_sha256": "90cd2ef0b64f9e7803ec8043b2169e9e2bc2701fb5873f7621514c0b29dba207",
+      "parity_max_abs_diff": 4.76837158203125e-07,
+      "ort_median_ms": 3.913,
+      "ort_mean_ms": 4.016,
+      "ort_p95_ms": 4.687,
+      "dev_server_ema_ms": "4.127-4.742 (mean 4.317, 30 samples, 0/30 >5 ms)",
+      "single_core_pct": "~19.4-22.2"
+    }
   }
 }
